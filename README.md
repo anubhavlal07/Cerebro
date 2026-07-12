@@ -83,6 +83,10 @@ Runs in offline mock mode by default. To use live models/search, create a root `
 
 ### Option B — Local dev
 
+**One command (both services):** from the project root, run **`python dev.py`** — it starts the
+backend and frontend together, prefixes each one's logs, and stops both on Ctrl+C. (Needs `uv` and
+Node installed; see below.) Prefer separate terminals? Use the two blocks below instead.
+
 **Backend** (needs [uv](https://docs.astral.sh/uv/)):
 
 ```bash

@@ -69,7 +69,19 @@ Wait until you see both services start, then open **<http://localhost:3000>** in
 
 > Skip to [Part 3](#3-use-the-app--a-full-walkthrough) once the page loads.
 
-### Option B — Local dev (two terminals)
+### Option B — Local dev
+
+**Quickest — one command.** From the project root, run:
+
+```bash
+python dev.py
+```
+
+This starts **both** the backend and the frontend together, labels their logs, and stops both when
+you press `Ctrl+C`. Then open **<http://localhost:3000>**. (It just needs `uv` and Node installed, per
+the prerequisites.) If you'd rather run them separately, use the two terminals below.
+
+#### Two terminals (manual)
 
 You'll run the **backend** in one terminal and the **frontend** in another. Keep both open.
 
