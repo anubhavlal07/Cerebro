@@ -126,7 +126,7 @@
 
 /* prefers-color-scheme fallback — only when no explicit choice is set */
 @media (prefers-color-scheme: dark) {
-  :root:not(.dark):not([data-theme="light"]):not([data-theme="dark"]) {
+  :root:not(.dark):not(.light):not([data-theme="light"]):not([data-theme="dark"]) {
     color-scheme: dark;
 
     --canvas:       #0F1116;
