@@ -1,0 +1,41 @@
+# --- Secrets ---
+.env
+*.env
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# --- LangGraph checkpoints (local sqlite) ---
+*.sqlite
+*.sqlite-*
+cerebro_checkpoints.sqlite*
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+.turbo/
+next-env.d.ts
+*.tsbuildinfo
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Local agent tooling & briefs (kept local, never committed) ---
+.agents/
+.claude/
+CLAUDE.md
+Requirement.md

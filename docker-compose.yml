@@ -1,0 +1,41 @@
+# One-command startup for Cerebro: `docker compose up --build`
+# Backend on :8000, frontend on :3000. Runs fully offline (mock mode) with no keys;
+# pass real keys via a root `.env` (GOOGLE_API_KEY / ANTHROPIC_API_KEY / TAVILY_API_KEY)
+# to use live models and search.
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      API_HOST: "0.0.0.0"
+      API_PORT: "8000"
+      CHECKPOINTER: "sqlite"
+      SQLITE_PATH: "/data/cerebro_checkpoints.sqlite"
+      CORS_ORIGINS: '["http://localhost:3000"]'
+      LOG_JSON: "true"
+      GOOGLE_API_KEY: "${GOOGLE_API_KEY:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      TAVILY_API_KEY: "${TAVILY_API_KEY:-}"
+    volumes:
+      - checkpoints:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: "http://localhost:8000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_started
+
+volumes:
+  checkpoints:

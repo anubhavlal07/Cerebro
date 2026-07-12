@@ -1,0 +1,43 @@
+import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
+import clsx from "clsx";
+
+import type { NodeState } from "@/lib/graph-model";
+import { stateBadge } from "@/lib/graph-model";
+
+export interface StageNodeData extends Record<string, unknown> {
+  title: string;
+  state: NodeState;
+  meta: string;
+}
+export type StageNodeType = Node<StageNodeData, "stage">;
+
+const STATE_CLASS: Record<NodeState, string> = {
+  idle: "",
+  queued: "is-queued",
+  running: "is-running",
+  interrupted: "is-interrupted",
+  done: "is-done",
+  error: "is-error",
+};
+
+const HANDLE_STYLE = { opacity: 0, width: 1, height: 1, border: "none", background: "transparent" };
+
+export function StageNode({ data }: NodeProps<StageNodeType>) {
+  const badge = stateBadge(data.state);
+  return (
+    <div className={clsx("graph-node", STATE_CLASS[data.state])}>
+      <Handle type="target" position={Position.Top} style={HANDLE_STYLE} isConnectable={false} />
+      <div className="flex items-center gap-[7px]">
+        <span className="graph-node__dot" aria-hidden="true" />
+        <span className="text-[13px] font-medium leading-4 tracking-[-0.005em] text-ink">
+          {data.title}
+        </span>
+        {badge ? <span className="graph-node__badge">{badge}</span> : null}
+      </div>
+      <div className="mt-[5px] overflow-hidden text-ellipsis whitespace-nowrap font-mono text-[11px] leading-4 text-ink-muted">
+        {data.meta}
+      </div>
+      <Handle type="source" position={Position.Bottom} style={HANDLE_STYLE} isConnectable={false} />
+    </div>
+  );
+}

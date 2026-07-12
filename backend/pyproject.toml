@@ -1,0 +1,87 @@
+[project]
+name = "cerebro-backend"
+version = "0.1.0"
+description = "Cerebro — a hierarchical, human-in-the-loop deep-research agent built on LangGraph."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # Web / API
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "sse-starlette>=2.1",
+    "httpx>=0.27",
+    # Config / typing
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    # Graph / LLM
+    "langgraph>=1.2,<2",
+    "langchain-core>=1.4,<2",
+    "langgraph-checkpoint-sqlite>=3.1",
+    "aiosqlite>=0.20",
+    # Providers (all optional at runtime; app degrades to a mock when no key is set)
+    "langchain-google-genai>=4.2",
+    "langchain-anthropic>=1",
+    # Tools
+    "langchain-tavily>=0.2",
+    "langchain-community>=0.3",
+    "arxiv>=2.1",
+    # Observability
+    "structlog>=24.4",
+]
+
+[project.optional-dependencies]
+# Swap the checkpointer to Postgres for production without touching graph code.
+postgres = ["langgraph-checkpoint-postgres>=3.1", "psycopg[binary]>=3.2"]
+
+[project.scripts]
+cerebro = "cerebro.cli:main"
+cerebro-api = "cerebro.api.main:run"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.7",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.0,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "cerebro"
+module-root = "src"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "C4", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+# Third-party libs without complete type stubs.
+module = ["langchain_community.*", "arxiv.*", "sse_starlette.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

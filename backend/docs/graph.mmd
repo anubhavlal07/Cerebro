@@ -1,0 +1,31 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	planner(planner)
+	plan_gate(plan_gate)
+	research_team(research_team)
+	synthesizer(synthesizer)
+	draft_gate(draft_gate)
+	critic(critic)
+	finalize(finalize)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> planner;
+	critic -.-> finalize;
+	critic -.-> synthesizer;
+	draft_gate -.-> critic;
+	draft_gate -.-> research_team;
+	finalize -. &nbsp;approve&nbsp; .-> __end__;
+	finalize -. &nbsp;request changes&nbsp; .-> synthesizer;
+	plan_gate -.-> planner;
+	plan_gate -.-> research_team;
+	planner --> plan_gate;
+	research_team --> synthesizer;
+	synthesizer -.-> critic;
+	synthesizer -.-> draft_gate;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc

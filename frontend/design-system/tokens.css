@@ -1,0 +1,291 @@
+/* ============================================================================
+   Cerebro — Design Tokens (Tailwind v4)
+   "An instrument for thinking." Light-first, real dark mode.
+
+   USAGE
+   -----
+   In app/globals.css, import AFTER Tailwind:
+
+       @import "tailwindcss";
+       @import "../design-system/tokens.css";
+
+   Dark mode is driven by a `dark` class OR `data-theme="dark"` on <html>
+   (next-themes emits the class). A prefers-color-scheme fallback is included
+   so the system is correct even before the theme script runs.
+
+   Fonts are bundled with next/font (see DESIGN.md). next/font must expose the
+   CSS variables --font-plex-sans / --font-plex-mono / --font-plex-serif; this
+   file maps them onto the Tailwind font tokens with system-safe fallbacks.
+
+   Every hex from the approved brief is reproduced exactly. Values marked
+   "derived" (hover tints, status tints) are computed from the fixed hexes.
+   ============================================================================ */
+
+/* Class + attribute driven dark variant (so `dark:` utilities work with either) */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+/* ----------------------------------------------------------------------------
+   1. SEMANTIC TOKENS — LIGHT (default)
+   ---------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  /* Neutrals ------------------------------------------------------------- */
+  --canvas:       #F5F6F8;   /* app background            (elevation 0) */
+  --surface:      #FFFFFF;   /* panels, cards             (elevation 1) */
+  --surface-2:    #EEF0F3;   /* insets, inputs, wells     */
+  --border:       #E1E4EA;   /* the primary separator     */
+  --ink:          #191C22;   /* primary text              */
+  --ink-muted:    #5A616E;   /* secondary text, meta      */
+
+  /* Accent — indigo-cobalt (primary action, links, interrupt) ----------- */
+  --accent:       #3B4BD8;
+  --accent-hover: #2F3DBE;   /* derived: ~12% darker for hover/active */
+  --accent-fg:    #FFFFFF;   /* text/icon on an accent fill */
+
+  /* Status — semantic graph lifecycle + report verification ------------- */
+  --idle:         #9AA2B1;   /* idle / queued                */
+  --running:      #C77D18;   /* running / thinking (amber)   */
+  --interrupt:    var(--accent); /* needs-you (pulses in accent) */
+  --done:         #2E7D6B;   /* done / verified              */
+  --error:        #C0473B;   /* error / unsupported          */
+
+  /* Status tints — pill and node fills (derived, adaptive) -------------- */
+  --idle-tint:      color-mix(in oklab, var(--idle)      12%, var(--surface));
+  --running-tint:   color-mix(in oklab, var(--running)   14%, var(--surface));
+  --interrupt-tint: color-mix(in oklab, var(--interrupt) 12%, var(--surface));
+  --done-tint:      color-mix(in oklab, var(--done)      14%, var(--surface));
+  --error-tint:     color-mix(in oklab, var(--error)     14%, var(--surface));
+
+  /* Focus ring (visible everywhere) ------------------------------------- */
+  --ring: color-mix(in oklab, var(--accent) 55%, transparent);
+
+  /* Elevation — light leans on borders; shadows stay soft --------------- */
+  --elevation-sm: 0 1px 2px 0 rgb(16 18 24 / 0.05), 0 1px 1px 0 rgb(16 18 24 / 0.03);
+  --elevation-md: 0 2px 4px -1px rgb(16 18 24 / 0.06), 0 6px 16px -4px rgb(16 18 24 / 0.08);
+  --elevation-lg: 0 10px 28px -6px rgb(16 18 24 / 0.12), 0 2px 6px -2px rgb(16 18 24 / 0.06);
+
+  /* Raw spacing scale (2/4/8/12/16/24/32/48) for hand-written CSS -------- */
+  --space-2xs: 2px;
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  12px;
+  --space-lg:  16px;
+  --space-xl:  24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+
+  /* Motion (also exposed raw for transitions) --------------------------- */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 280ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out:      cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out:   cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ----------------------------------------------------------------------------
+   2. SEMANTIC TOKENS — DARK
+   Status hues are the same family, lifted in lightness and slightly lower in
+   chroma so they read on the dark canvas without vibrating.
+   ---------------------------------------------------------------------------- */
+:root.dark,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas:       #0F1116;
+  --surface:      #161922;
+  --surface-2:    #1C2029;
+  --border:       #262B36;
+  --ink:          #E6E8EC;
+  --ink-muted:    #9199A6;
+
+  --accent:       #6474F0;
+  --accent-hover: #7C8AF5;   /* derived: lighter for hover on dark */
+  --accent-fg:    #FFFFFF;
+
+  --idle:         #8A92A0;   /* derived dark variant */
+  --running:      #E3A03C;   /* derived dark variant */
+  --interrupt:    var(--accent);
+  --done:         #3FA189;   /* derived dark variant */
+  --error:        #E0655A;   /* derived dark variant */
+
+  --idle-tint:      color-mix(in oklab, var(--idle)      16%, var(--surface));
+  --running-tint:   color-mix(in oklab, var(--running)   18%, var(--surface));
+  --interrupt-tint: color-mix(in oklab, var(--interrupt) 18%, var(--surface));
+  --done-tint:      color-mix(in oklab, var(--done)      18%, var(--surface));
+  --error-tint:     color-mix(in oklab, var(--error)     18%, var(--surface));
+
+  --ring: color-mix(in oklab, var(--accent) 60%, transparent);
+
+  /* Dark elevation: rely on the bg lightness step + border; shadows subtle */
+  --elevation-sm: 0 1px 2px 0 rgb(0 0 0 / 0.40);
+  --elevation-md: 0 4px 12px -2px rgb(0 0 0 / 0.50);
+  --elevation-lg: 0 14px 34px -8px rgb(0 0 0 / 0.62);
+}
+
+/* prefers-color-scheme fallback — only when no explicit choice is set */
+@media (prefers-color-scheme: dark) {
+  :root:not(.dark):not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+
+    --canvas:       #0F1116;
+    --surface:      #161922;
+    --surface-2:    #1C2029;
+    --border:       #262B36;
+    --ink:          #E6E8EC;
+    --ink-muted:    #9199A6;
+
+    --accent:       #6474F0;
+    --accent-hover: #7C8AF5;
+    --accent-fg:    #FFFFFF;
+
+    --idle:         #8A92A0;
+    --running:      #E3A03C;
+    --interrupt:    var(--accent);
+    --done:         #3FA189;
+    --error:        #E0655A;
+
+    --elevation-sm: 0 1px 2px 0 rgb(0 0 0 / 0.40);
+    --elevation-md: 0 4px 12px -2px rgb(0 0 0 / 0.50);
+    --elevation-lg: 0 14px 34px -8px rgb(0 0 0 / 0.62);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   3. TAILWIND THEME — colors + shadows (inline: track the vars, so `dark:` and
+   runtime theme switches work). Generates utilities like bg-surface, text-ink,
+   border-border, text-accent, ring-accent, shadow-md, etc.
+   ---------------------------------------------------------------------------- */
+@theme inline {
+  --color-canvas:        var(--canvas);
+  --color-surface:       var(--surface);
+  --color-surface-2:     var(--surface-2);
+  --color-border:        var(--border);
+  --color-ink:           var(--ink);
+  --color-ink-muted:     var(--ink-muted);
+
+  --color-accent:        var(--accent);
+  --color-accent-hover:  var(--accent-hover);
+  --color-accent-fg:     var(--accent-fg);
+
+  --color-idle:          var(--idle);
+  --color-running:       var(--running);
+  --color-interrupt:     var(--interrupt);
+  --color-done:          var(--done);
+  --color-error:         var(--error);
+
+  --color-idle-tint:      var(--idle-tint);
+  --color-running-tint:   var(--running-tint);
+  --color-interrupt-tint: var(--interrupt-tint);
+  --color-done-tint:      var(--done-tint);
+  --color-error-tint:     var(--error-tint);
+
+  --color-ring:          var(--ring);
+
+  --shadow-sm: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+}
+
+/* ----------------------------------------------------------------------------
+   4. TAILWIND THEME — static design tokens (fonts, type scale, radius, motion)
+   ---------------------------------------------------------------------------- */
+@theme {
+  /* Type roles. next/font vars first, then system-safe fallbacks. */
+  --font-sans:  var(--font-plex-sans),  ui-sans-serif, system-ui, -apple-system,
+                "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono:  var(--font-plex-mono),  ui-monospace, "SFMono-Regular",
+                "Cascadia Code", "JetBrains Mono", Consolas, "Liberation Mono", monospace;
+  --font-serif: var(--font-plex-serif), ui-serif, Georgia, Cambria,
+                "Times New Roman", Times, serif;
+
+  /* Type scale — 4px grid, ~1.2 ratio. Base (body/UI) is text-sm = 14px.   */
+  --text-2xs:  0.75rem;   --text-2xs--line-height: 1rem;      /* 12 / 16  captions, dot labels     */
+  --text-xs:   0.8125rem; --text-xs--line-height:  1.25rem;   /* 13 / 20  meta, node titles         */
+  --text-sm:   0.875rem;  --text-sm--line-height:  1.25rem;   /* 14 / 20  BASE body + UI            */
+  --text-md:   1rem;      --text-md--line-height:  1.5rem;    /* 16 / 24  emphasized body           */
+  --text-lg:   1.125rem;  --text-lg--line-height:  1.75rem;   /* 18 / 28  section titles            */
+  --text-xl:   1.375rem;  --text-xl--line-height:  1.75rem;   /* 22 / 28  panel headings            */
+  --text-2xl:  1.75rem;   --text-2xl--line-height: 2.25rem;   /* 28 / 36  report H1                 */
+  --text-3xl:  2.125rem;  --text-3xl--line-height: 2.75rem;   /* 34 / 44  hero / marketing only     */
+
+  /* Radius — 6px controls, 8–10px cards. Never 0 (avoids the broadsheet look). */
+  --radius-sm:   6px;    /* buttons, inputs, chips, pills-of-record */
+  --radius-md:   8px;    /* cards, graph nodes                      */
+  --radius-lg:   10px;   /* raised/floating panels, HITL card       */
+  --radius-full: 9999px; /* status dots, avatars                    */
+
+  /* Motion — timing functions surfaced as ease-* utilities */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out:      cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out:   cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Named animations for the graph state-motion (the signature) */
+  --animate-node-run:   node-run 1.4s linear infinite;
+  --animate-interrupt:  interrupt-pulse 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-caret:      caret 1s steps(1, end) infinite;
+  --animate-shimmer:    shimmer 1.2s linear infinite;
+  --animate-settle:     settle 220ms cubic-bezier(0.2, 0, 0, 1) 1;
+}
+
+/* Keyframes (Tailwind v4 picks these up for the --animate-* tokens) --------- */
+@keyframes node-run { to { transform: rotate(360deg); } }
+
+@keyframes interrupt-pulse {
+  0%   { box-shadow: 0 0 0 0   color-mix(in oklab, var(--interrupt) 45%, transparent); }
+  70%  { box-shadow: 0 0 0 7px color-mix(in oklab, var(--interrupt)  0%, transparent); }
+  100% { box-shadow: 0 0 0 0   color-mix(in oklab, var(--interrupt)  0%, transparent); }
+}
+
+@keyframes caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+@keyframes shimmer {
+  0%   { background-position: -120% 0; }
+  100% { background-position:  220% 0; }
+}
+
+@keyframes settle {
+  0%   { transform: scale(0.985); }
+  100% { transform: scale(1); }
+}
+
+/* ----------------------------------------------------------------------------
+   5. BASE — global defaults, links, focus, reduced motion.
+   Small on purpose; the rest lives in components.
+   ---------------------------------------------------------------------------- */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);        /* dense-tooling base: 14px */
+    line-height: var(--text-sm--line-height);
+    font-feature-settings: "cv05" 1, "ss01" 1; /* Plex: tighter i/l/1, single-story a */
+  }
+
+  a { color: var(--accent); text-underline-offset: 2px; }
+
+  /* Visible keyboard focus everywhere — never removed */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Purposeful motion only. Honor the user's preference. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
