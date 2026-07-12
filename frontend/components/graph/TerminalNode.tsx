@@ -13,14 +13,14 @@ const HANDLE_STYLE = { opacity: 0, width: 1, height: 1, border: "none", backgrou
 
 export function TerminalNode({ data }: NodeProps<TerminalNodeType>) {
   return (
-    <div className={clsx("graph-terminal", data.state === "done" && "is-done")}>
-      <Handle type="target" position={Position.Top} style={HANDLE_STYLE} isConnectable={false} />
+    <div className={clsx("graph-terminal", data.state === "done" && "is-done")} aria-label={data.label}>
+      <Handle id="t" type="target" position={Position.Top} style={HANDLE_STYLE} isConnectable={false} />
       <span
         aria-hidden="true"
         className={clsx("h-[7px] w-[7px] rounded-full", data.state === "done" ? "bg-done" : "bg-idle")}
       />
       {data.label}
-      <Handle type="source" position={Position.Bottom} style={HANDLE_STYLE} isConnectable={false} />
+      <Handle id="b" type="source" position={Position.Bottom} style={HANDLE_STYLE} isConnectable={false} />
     </div>
   );
 }

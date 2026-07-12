@@ -41,6 +41,32 @@ const NODE_ROLES: Record<string, string> = {
 export const nodeTitle = (id: string): string => NODE_TITLES[id] ?? prettify(id);
 export const nodeRole = (id: string): string => NODE_ROLES[id] ?? "";
 
+/** Human-in-the-loop checkpoints — the nodes where a run pauses for your call. */
+const GATE_NODES = new Set(["plan_gate", "draft_gate", "finalize"]);
+export const isGateNode = (id: string): boolean => GATE_NODES.has(id);
+
+/**
+ * Plain-language labels for the conditional revision loops (the graph's
+ * back-edges). Falls back to any label the topology already carries.
+ */
+const LOOP_LABELS: Record<string, string> = {
+  "plan_gate->planner": "revise plan",
+  "draft_gate->research_team": "dig deeper",
+  "critic->synthesizer": "revise",
+  "finalize->synthesizer": "changes",
+};
+export const loopLabel = (source: string, target: string, fallback?: string | null): string =>
+  LOOP_LABELS[`${source}->${target}`] ?? fallback ?? "loop";
+
+/** Overall run progress from the node-state map (terminals included). */
+export function runProgress(states: NodeStateMap): { done: number; total: number; pct: number } {
+  const values = Object.values(states);
+  const total = values.length;
+  if (total === 0) return { done: 0, total: 0, pct: 0 };
+  const done = values.filter((s) => s === "done").length;
+  return { done, total, pct: Math.round((done / total) * 100) };
+}
+
 function prettify(id: string): string {
   return id
     .replace(/^__|__$/g, "")

@@ -10,6 +10,8 @@ export interface LayoutResult {
   nodes: PositionedNode[];
   /** Set of "edge keys" (`source->target`) that loop backward (revise paths). */
   backEdges: ReadonlySet<string>;
+  /** Left-routing lane index per back-edge key, so nested loops never overlap. */
+  loopLanes: ReadonlyMap<string, number>;
   width: number;
   height: number;
 }
@@ -35,7 +37,7 @@ export function layoutTopology(topology: GraphTopology | undefined): LayoutResul
   const ids = nodes.map((n) => n.id);
 
   if (ids.length === 0) {
-    return { nodes: [], backEdges: new Set(), width: NODE_W, height: ROW_GAP };
+    return { nodes: [], backEdges: new Set(), loopLanes: new Map(), width: NODE_W, height: ROW_GAP };
   }
 
   const forward = new Map<string, string[]>();
@@ -106,10 +108,32 @@ export function layoutTopology(topology: GraphTopology | undefined): LayoutResul
     });
   }
 
+  // Assign each back-edge a left-routing lane. Loops whose vertical spans
+  // overlap must sit in different lanes, or their return buses would draw on
+  // top of each other. Shorter loops take the innermost lanes (closest to the
+  // spine); longer ones bow further out.
+  const rankOf = (id: string): number => rank.get(id) ?? 0;
+  const loops = [...backEdges]
+    .map((key) => {
+      const [source, target] = key.split("->");
+      return { key, lo: Math.min(rankOf(source), rankOf(target)), hi: Math.max(rankOf(source), rankOf(target)) };
+    })
+    .sort((a, b) => a.hi - a.lo - (b.hi - b.lo));
+
+  const loopLanes = new Map<string, number>();
+  const laneSpans: Array<Array<[number, number]>> = [];
+  for (const loop of loops) {
+    let lane = 0;
+    while ((laneSpans[lane] ?? []).some(([lo, hi]) => loop.lo < hi && lo < loop.hi)) lane += 1;
+    (laneSpans[lane] ??= []).push([loop.lo, loop.hi]);
+    loopLanes.set(loop.key, lane);
+  }
+
   const maxRank = Math.max(...[...rank.values()]);
   return {
     nodes: positioned,
     backEdges,
+    loopLanes,
     width: maxCount * COL_GAP + NODE_W,
     height: PAD_Y * 2 + maxRank * ROW_GAP + 80,
   };

@@ -29,9 +29,32 @@
     border-radius: var(--radius-md);
     padding: 9px 10px;
     box-shadow: var(--elevation-sm);
+    outline: none;
     transition:
       border-color var(--duration-base) var(--ease-standard),
-      box-shadow var(--duration-base) var(--ease-standard);
+      box-shadow var(--duration-base) var(--ease-standard),
+      transform var(--duration-base) var(--ease-standard);
+  }
+  /* Hover/focus affordance — the node is inspectable (full meta on hover). */
+  .graph-node:hover,
+  .graph-node:focus-visible {
+    box-shadow: var(--elevation-md);
+    transform: translateY(-1px);
+  }
+  .graph-node:focus-visible {
+    border-color: var(--accent);
+  }
+
+  /* Human-in-the-loop gate: an accent rail marks where the run waits for you. */
+  .graph-node__gatebar {
+    position: absolute;
+    left: 3px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: var(--radius-full);
+    background: color-mix(in oklab, var(--accent) 70%, transparent);
+    pointer-events: none;
   }
   .graph-node__dot {
     width: 8px;
@@ -306,6 +329,141 @@
   }
   .rf-surface .react-flow__controls-button svg {
     fill: var(--ink-muted);
+  }
+
+  /* Active edge (running frontier) gets an amber glow so the eye tracks work. */
+  .rf-surface .rf-edge-active .react-flow__edge-path {
+    filter: drop-shadow(0 0 3px color-mix(in oklab, var(--running) 55%, transparent));
+  }
+
+  /* Revision-loop return-bus label */
+  .graph-loop-label {
+    position: absolute;
+    pointer-events: none;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    padding: 2px 6px;
+    white-space: nowrap;
+  }
+
+  /* --- run progress bar (under the graph region head) --------------------- */
+  .graph-progress {
+    height: 3px;
+    width: 100%;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .graph-progress__fill {
+    height: 100%;
+    border-radius: 0 var(--radius-full) var(--radius-full) 0;
+    background: var(--idle);
+    transition: width var(--duration-slow) var(--ease-out);
+  }
+  .graph-progress__fill[data-tone="running"] {
+    background: var(--running);
+  }
+  .graph-progress__fill[data-tone="interrupt"] {
+    background: var(--interrupt);
+  }
+  .graph-progress__fill[data-tone="done"] {
+    background: var(--done);
+  }
+  .graph-progress__fill[data-tone="error"] {
+    background: var(--error);
+  }
+
+  /* --- graph state-key legend --------------------------------------------- */
+  .graph-legend-panel {
+    margin: 8px !important;
+  }
+  .graph-legend__toggle {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 3px 8px;
+    box-shadow: var(--elevation-sm);
+    transition: color var(--duration-fast) var(--ease-standard);
+  }
+  .graph-legend__toggle:hover {
+    color: var(--ink);
+  }
+  .graph-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: color-mix(in oklab, var(--surface) 92%, transparent);
+    backdrop-filter: blur(4px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    box-shadow: var(--elevation-sm);
+  }
+  .graph-legend__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 1px;
+  }
+  .graph-legend__head button {
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1;
+    padding: 0 2px;
+  }
+  .graph-legend__head button:hover {
+    color: var(--ink);
+  }
+  .graph-legend__row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 12px;
+    color: var(--ink-muted);
+  }
+  .graph-legend__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    flex: none;
+    background: var(--idle);
+  }
+  .graph-legend__dot[data-tone="running"] {
+    background: var(--running);
+  }
+  .graph-legend__dot[data-tone="interrupt"] {
+    background: var(--interrupt);
+  }
+  .graph-legend__dot[data-tone="done"] {
+    background: var(--done);
+  }
+  .graph-legend__dot[data-tone="error"] {
+    background: var(--error);
+  }
+  .graph-legend__bar {
+    width: 3px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    flex: none;
+    background: color-mix(in oklab, var(--accent) 70%, transparent);
+    margin: 0 2px;
   }
 }
 
