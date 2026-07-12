@@ -14,10 +14,10 @@ export interface LayoutResult {
   height: number;
 }
 
-const ROW_GAP = 104;
+const ROW_GAP = 74;
 const COL_GAP = 184;
 const NODE_W = 156;
-const PAD_Y = 28;
+const PAD_Y = 16;
 
 const edgeKey = (s: string, t: string): string => `${s}->${t}`;
 

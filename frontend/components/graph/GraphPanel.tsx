@@ -55,6 +55,8 @@ export function GraphPanel({ topology, layout, nodeStates, nodeMessages, hasRun 
               layout={layout}
               nodeStates={nodeStates}
               nodeMessages={nodeMessages}
+              interactive
+              showControls
             />
             <button
               type="button"

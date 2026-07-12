@@ -111,7 +111,7 @@ export function GraphView({
   nodeMessages,
   interactive = false,
   showControls = false,
-  padding = 0.18,
+  padding = 0.1,
 }: GraphViewProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState<AppNode>(
     // Positions are static; node data is synced by the effect below.
@@ -149,8 +149,8 @@ export function GraphView({
       onEdgesChange={onEdgesChange}
       fitView
       fitViewOptions={{ padding }}
-      minZoom={0.3}
-      maxZoom={1.6}
+      minZoom={0.25}
+      maxZoom={2.2}
       nodesDraggable={false}
       nodesConnectable={false}
       elementsSelectable={false}
