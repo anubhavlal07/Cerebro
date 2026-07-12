@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import type { ResumeRequest } from "@/lib/client";
@@ -51,6 +51,15 @@ export function HitlCard({
     interrupt.kind === "draft" ? asDraftPayload(interrupt).draft : "",
   );
 
+  // On a stacked/narrow layout the control column sits below the fold, so bring the
+  // approval card into view whenever a new gate appears — the run has paused for the
+  // human and the action buttons must be reachable without hunting for them.
+  const cardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    cardRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+  }, []);
+
   const copy = COPY[interrupt.kind];
   const idLine = `${shortCheckpointId(checkpointId ?? "unknown")} · node.${interrupt.node}`;
 
@@ -61,7 +70,10 @@ export function HitlCard({
   };
 
   return (
-    <div className="hitl-card overflow-hidden rounded-[var(--radius-lg)] bg-surface shadow-md">
+    <div
+      ref={cardRef}
+      className="hitl-card overflow-hidden rounded-[var(--radius-lg)] bg-surface shadow-md scroll-mt-3"
+    >
       <div className="px-3.5 pb-2.5 pt-3">
         <div className="flex items-center gap-[7px]">
           <span className="h-[7px] w-[7px] rounded-full bg-interrupt" aria-hidden="true" />

@@ -67,6 +67,10 @@ graph events and relays human decisions; the React layer only renders them.
 
 ## Quick start
 
+> **First time here?** Follow the detailed, step‑by‑step **[Getting Started guide](GETTING_STARTED.md)** —
+> it covers install, running, and exactly how to approve/edit/reject at each human‑in‑the‑loop gate.
+> For a non‑technical overview, open the **[intro slide deck](docs/presentation.html)** (docs/presentation.html).
+
 ### Option A — Docker (one command)
 
 ```bash
@@ -117,8 +121,8 @@ TAVILY_API_KEY=...        # live web search (else mock)
 
 ```bash
 cd backend
-uv run cerebro "How does speculative decoding speed up LLM inference?"      # answer gates from stdin
-uv run cerebro --auto "What are the trade-offs of GraphRAG vs. vanilla RAG?" # auto-approve every gate
+uv run cerebro "Is intermittent fasting actually good for you?"             # answer gates from stdin
+uv run cerebro --auto "Do electric cars really help the environment?"        # auto-approve every gate
 ```
 
 ### The HTTP API (SSE)

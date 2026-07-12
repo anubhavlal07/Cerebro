@@ -48,3 +48,7 @@ export const getThreadHistory = (threadId: string, signal?: AbortSignal): Promis
 export const runUrl = (threadId: string): string => apiUrl(`/threads/${threadId}/runs`);
 export const resumeUrl = (threadId: string): string => apiUrl(`/threads/${threadId}/resume`);
 export const forkUrl = (threadId: string): string => apiUrl(`/threads/${threadId}/fork`);
+
+/** Direct-download URL for the report (browser handles it via Content-Disposition). */
+export const reportDownloadUrl = (threadId: string, format: "pdf" | "docx"): string =>
+  apiUrl(`/threads/${threadId}/report.${format}`);

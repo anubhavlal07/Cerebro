@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<title>Cerebro — Deep-Research Agent</title>
+
+<style>
+  :root {
+    --canvas: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #eef0f3;
+    --border: #e1e4ea;
+    --border-strong: #cdd2db;
+    --ink: #191c22;
+    --ink-muted: #5a616e;
+    --accent: #3b4bd8;
+    --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--surface));
+    --accent-fg: #ffffff;
+    --amber: #c77d18;
+    --green: #2e7d6b;
+    --red: #c0473b;
+    --idle: #9aa2b1;
+    --shadow-sm: 0 1px 2px rgb(16 18 24 / 0.05), 0 1px 1px rgb(16 18 24 / 0.03);
+    --shadow: 0 2px 4px -1px rgb(16 18 24 / 0.06), 0 14px 34px -10px rgb(16 18 24 / 0.14);
+    --ring: color-mix(in oklab, var(--accent) 55%, transparent);
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --canvas: #0f1116;
+      --surface: #161922;
+      --surface-2: #1c2029;
+      --border: #262b36;
+      --border-strong: #333a48;
+      --ink: #e6e8ec;
+      --ink-muted: #9199a6;
+      --accent: #6474f0;
+      --accent-soft: color-mix(in oklab, var(--accent) 20%, var(--surface));
+      --amber: #e0a34a;
+      --green: #4cb79c;
+      --red: #e2796d;
+      --idle: #6b7280;
+      --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+      --shadow: 0 2px 4px -1px rgb(0 0 0 / 0.4), 0 16px 40px -12px rgb(0 0 0 / 0.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --canvas: #0f1116;
+    --surface: #161922;
+    --surface-2: #1c2029;
+    --border: #262b36;
+    --border-strong: #333a48;
+    --ink: #e6e8ec;
+    --ink-muted: #9199a6;
+    --accent: #6474f0;
+    --accent-soft: color-mix(in oklab, var(--accent) 20%, var(--surface));
+    --amber: #e0a34a;
+    --green: #4cb79c;
+    --red: #e2796d;
+    --idle: #6b7280;
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow: 0 2px 4px -1px rgb(0 0 0 / 0.4), 0 16px 40px -12px rgb(0 0 0 / 0.6);
+  }
+  :root[data-theme="light"] {
+    --canvas: #f5f6f8;
+    --surface: #ffffff;
+    --surface-2: #eef0f3;
+    --border: #e1e4ea;
+    --border-strong: #cdd2db;
+    --ink: #191c22;
+    --ink-muted: #5a616e;
+    --accent: #3b4bd8;
+    --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--surface));
+    --amber: #c77d18;
+    --green: #2e7d6b;
+    --red: #c0473b;
+    --idle: #9aa2b1;
+    --shadow-sm: 0 1px 2px rgb(16 18 24 / 0.05), 0 1px 1px rgb(16 18 24 / 0.03);
+    --shadow: 0 2px 4px -1px rgb(16 18 24 / 0.06), 0 14px 34px -10px rgb(16 18 24 / 0.14);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .deck { position: fixed; inset: 0; overflow: hidden; }
+
+  /* --- slide framing --- */
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: clamp(34px, 5.5vh, 72px) clamp(24px, 6vw, 104px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px);
+    transition: opacity 0.5s ease, transform 0.5s ease, visibility 0s linear 0.5s;
+  }
+  .slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+  .inner {
+    width: 100%;
+    max-width: 1120px;
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  /* --- typography --- */
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 14px;
+  }
+  .kicker::before {
+    content: "";
+    width: 22px;
+    height: 1.5px;
+    background: var(--accent);
+  }
+  h1 {
+    font-size: clamp(52px, 11vw, 132px);
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+    margin: 0;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: clamp(27px, 4.3vw, 50px);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .lead {
+    font-size: clamp(16px, 1.7vw, 20px);
+    line-height: 1.5;
+    color: var(--ink-muted);
+    max-width: 62ch;
+    margin: 12px 0 0;
+  }
+  .lead strong { color: var(--ink); font-weight: 600; }
+  .note {
+    font-size: 14px;
+    color: var(--ink-muted);
+    margin: 16px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .mono { font-family: var(--font-mono); }
+
+  /* --- cover --- */
+  .cover { text-align: left; }
+  .cover .brandline { display: flex; align-items: center; gap: 14px; margin: 26px 0 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px 22px; margin: 30px 0 0; }
+  .legend .item { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 16%, transparent); }
+  .dot.idle { background: var(--idle); color: var(--idle); }
+  .dot.run { background: var(--amber); color: var(--amber); }
+  .dot.you { background: var(--accent); color: var(--accent); }
+  .dot.done { background: var(--green); color: var(--green); }
+
+  /* --- generic grids/cards --- */
+  .grid { display: grid; gap: 16px; margin: 24px 0 0; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card h3 { margin: 12px 0 6px; font-size: 18px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--ink-muted); font-size: 15px; line-height: 1.5; }
+  .card .num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 3px 9px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
+    white-space: nowrap;
+  }
+  .pill .dot { width: 7px; height: 7px; box-shadow: none; }
+
+  /* --- pipeline stepper --- */
+  .pipe { display: flex; align-items: stretch; gap: 0; margin: 26px 0 0; }
+  .pipe .step { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; position: relative; padding-right: 8px; }
+  .pipe .node {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: var(--surface); border: 1.5px solid var(--border-strong);
+    display: grid; place-items: center;
+    font-family: var(--font-mono); font-weight: 600; font-size: 15px; color: var(--ink);
+    box-shadow: var(--shadow-sm); position: relative; z-index: 2;
+  }
+  .pipe .step:not(:last-child)::after {
+    content: ""; position: absolute; left: 46px; right: 10px; top: 22px; height: 2px;
+    background: var(--border-strong); z-index: 0;
+  }
+  .pipe .step.gate .node { border-color: var(--accent); color: var(--accent); }
+  .pipe .step-t { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+  .pipe .step-d { font-size: 13px; color: var(--ink-muted); line-height: 1.4; }
+
+  /* --- team fan-out --- */
+  .team { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 22px 0 0; justify-items: center; text-align: center; }
+  .team .box {
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 11px 18px; box-shadow: var(--shadow-sm); min-width: 210px;
+  }
+  .team .box .t { font-weight: 600; font-size: 15.5px; }
+  .team .box .d { font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
+  .team .box.lead { border-color: var(--accent); }
+  .team .specialists { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .team .connector { width: 2px; height: 13px; background: var(--border-strong); }
+  .team .branch { display: flex; align-items: center; gap: 6px; color: var(--ink-muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* --- gates --- */
+  .gates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0 0; }
+  .gate-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; box-shadow: var(--shadow-sm); border-top: 3px solid var(--accent);
+  }
+  .gate-card .g-n { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); }
+  .gate-card h3 { margin: 8px 0 6px; font-size: 19px; }
+  .gate-card p { margin: 0 0 14px; color: var(--ink-muted); font-size: 14px; line-height: 1.5; }
+  .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+  .btn {
+    font-family: var(--font-mono); font-size: 11.5px; padding: 5px 11px; border-radius: 7px;
+    border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--ink);
+  }
+  .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+  /* --- timeline / branch --- */
+  .tl { margin: 40px 0 0; }
+  .tl svg { width: 100%; height: auto; max-width: 760px; display: block; }
+  .tl .ln { stroke: var(--border-strong); stroke-width: 2.5; fill: none; }
+  .tl .brl { stroke: var(--accent); stroke-width: 2.5; fill: none; stroke-dasharray: 4 4; }
+  .tl .ckpt { fill: var(--surface); stroke: var(--border-strong); stroke-width: 2.5; }
+  .tl .ckpt.you { stroke: var(--accent); }
+  .tl .ckpt.fork { fill: var(--accent); stroke: var(--accent); }
+  .tl .lbl { font-family: var(--font-mono); font-size: 11px; fill: var(--ink-muted); }
+  .tl .lbl.acc { fill: var(--accent); }
+
+  /* --- feature grid --- */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 24px 0 0; }
+  .feature { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 18px 20px; box-shadow: var(--shadow-sm); }
+  .feature .ic { width: 30px; height: 30px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: 12px; }
+  .feature .ic svg { width: 17px; height: 17px; }
+  .feature h4 { margin: 0 0 4px; font-size: 15.5px; letter-spacing: -0.01em; }
+  .feature p { margin: 0; font-size: 13.5px; color: var(--ink-muted); line-height: 1.45; }
+
+  /* --- faq --- */
+  .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 34px; margin: 22px 0 0; }
+  .qa .q { display: flex; gap: 10px; align-items: baseline; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+  .qa .q .mk { font-family: var(--font-mono); color: var(--accent); font-size: 14px; }
+  .qa .a { margin: 7px 0 0 25px; color: var(--ink-muted); font-size: 14.5px; line-height: 1.5; }
+
+  /* --- closing steps --- */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 24px 0 0; }
+  .steps .s { border-left: 2px solid var(--accent); padding: 2px 0 2px 14px; }
+  .steps .s .n { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+  .steps .s .t { font-weight: 600; margin-top: 3px; font-size: 15.5px; }
+  .steps .s .d { font-size: 13px; color: var(--ink-muted); margin-top: 3px; line-height: 1.4; }
+
+  /* --- chrome / nav --- */
+  .progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); width: 0; z-index: 40; transition: width 0.45s ease; }
+  .chrome {
+    position: fixed; left: 0; right: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px clamp(20px, 5vw, 44px);
+    pointer-events: none;
+  }
+  .chrome.top { top: 0; }
+  .chrome.bottom { bottom: 0; }
+  .chrome > * { pointer-events: auto; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; font-size: 16px; }
+  .logo { width: 24px; height: 24px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; box-shadow: var(--shadow-sm); }
+  .logo svg { width: 14px; height: 14px; }
+  .tag { font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted); letter-spacing: 0.04em; }
+
+  .counter { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .counter b { color: var(--ink); font-weight: 600; }
+  .nav-btns { display: flex; gap: 8px; }
+  .iconbtn {
+    width: 40px; height: 40px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .iconbtn:hover { border-color: var(--accent); }
+  .iconbtn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .iconbtn:disabled { opacity: 0.4; cursor: default; }
+  .iconbtn svg { width: 18px; height: 18px; }
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dots button {
+    width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0; cursor: pointer;
+    background: var(--border-strong); transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .dots button.on { background: var(--accent); transform: scale(1.35); }
+  .dots button:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+  @media (max-width: 860px) {
+    .g3, .g2, .gates, .features, .faq, .steps { grid-template-columns: 1fr; }
+    .pipe { flex-direction: column; gap: 18px; }
+    .pipe .step { padding-right: 0; }
+    .pipe .step:not(:last-child)::after { display: none; }
+    .dots { display: none; }
+    .tag { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .progress, .dots button { transition: opacity 0.2s ease; }
+    .slide { transform: none; }
+  }
+</style>
+
+<div class="progress" id="progress"></div>
+
+<header class="chrome top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.6 7.4 10.8 16M16.4 7.4 13.2 16M8 6h8"/></svg>
+    </span>
+    Cerebro <span class="tag">· an instrument for thinking</span>
+  </div>
+  <div class="counter"><b id="cur">01</b> / <span id="total">12</span></div>
+</header>
+
+<main class="deck" id="deck">
+
+  <!-- 1 · COVER -->
+  <section class="slide cover" aria-label="Cover">
+    <div class="inner">
+      <p class="kicker">Deep-research agent</p>
+      <h1>Cerebro</h1>
+      <p class="lead" style="max-width:56ch">A research assistant that plans the work, digs through real sources, and writes a report where <strong>every claim links to where it came from</strong> — checking in with you at each key step.</p>
+      <div class="legend" aria-hidden="true">
+        <span class="item"><span class="dot idle"></span> waiting</span>
+        <span class="item"><span class="dot run"></span> working</span>
+        <span class="item"><span class="dot you"></span> needs you</span>
+        <span class="item"><span class="dot done"></span> done</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · PROBLEM -->
+  <section class="slide" aria-label="The problem">
+    <div class="inner">
+      <p class="kicker">The problem</p>
+      <h2>Good research eats your afternoon.</h2>
+      <p class="lead">Answering a real question means doing three tedious jobs — over and over.</p>
+      <div class="grid g3">
+        <div class="card"><span class="num">01</span><h3>Hunting for sources</h3><p>Opening tab after tab, skimming for the parts that actually matter.</p></div>
+        <div class="card"><span class="num">02</span><h3>Checking what's true</h3><p>Cross-referencing claims so you don't repeat something that's wrong.</p></div>
+        <div class="card"><span class="num">03</span><h3>Writing it up</h3><p>Turning a pile of notes into something clear, with the sources attached.</p></div>
+      </div>
+      <p class="note"><span class="pill"><span class="dot you"></span> the idea</span> Cerebro does the legwork — and keeps you in charge of the decisions.</p>
+    </div>
+  </section>
+
+  <!-- 3 · WHAT IS IT -->
+  <section class="slide" aria-label="What Cerebro is">
+    <div class="inner">
+      <p class="kicker">In one sentence</p>
+      <h2 style="max-width:18ch">You ask. It researches. You get a cited report.</h2>
+      <p class="lead">Cerebro takes your question, assembles a small team of AI specialists to gather evidence from the live web and academic papers, and hands you a clear write-up — with a citation behind every point so you can check it yourself.</p>
+      <div class="pipe" style="margin-top:18px" aria-hidden="true">
+        <div class="step"><div class="node">1</div><div class="step-t">You ask</div><div class="step-d">A question in plain English.</div></div>
+        <div class="step"><div class="node">2</div><div class="step-t">It researches</div><div class="step-d">Specialists gather evidence.</div></div>
+        <div class="step"><div class="node">3</div><div class="step-t">You get a report</div><div class="step-d">Clear, and fully cited.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · HOW IT WORKS -->
+  <section class="slide" aria-label="How it works">
+    <div class="inner">
+      <p class="kicker">How it works</p>
+      <h2>Five steps — and you're never out of the loop.</h2>
+      <div class="pipe">
+        <div class="step"><div class="node">1</div><div class="step-t">Ask</div><div class="step-d">Pose your research question.</div></div>
+        <div class="step gate"><div class="node">2</div><div class="step-t">Plan <span class="pill"><span class="dot you"></span> you ok it</span></div><div class="step-d">It breaks the question into parts.</div></div>
+        <div class="step"><div class="node">3</div><div class="step-t">Gather</div><div class="step-d">The team collects evidence.</div></div>
+        <div class="step gate"><div class="node">4</div><div class="step-t">Draft <span class="pill"><span class="dot you"></span> you review</span></div><div class="step-d">It writes a first report.</div></div>
+        <div class="step gate"><div class="node">5</div><div class="step-t">Verify <span class="pill"><span class="dot you"></span> you approve</span></div><div class="step-d">Claims checked, then final.</div></div>
+      </div>
+      <p class="note">The <span class="mono" style="color:var(--accent)">needs you</span> markers are the moments it stops and waits for your call.</p>
+    </div>
+  </section>
+
+  <!-- 5 · THE TEAM -->
+  <section class="slide" aria-label="The research team">
+    <div class="inner">
+      <p class="kicker">Under the hood, gently</p>
+      <h2>It works like a small research team.</h2>
+      <p class="lead">A “lead” splits your question into focused parts and sends specialists off to work <strong>at the same time</strong> — so the research finishes faster.</p>
+      <div class="team" aria-hidden="true">
+        <div class="box lead"><div class="t">Lead</div><div class="d">Splits the question, assigns the work</div></div>
+        <div class="connector"></div>
+        <div class="branch">in parallel</div>
+        <div class="specialists">
+          <div class="box"><div class="t">Web specialist</div><div class="d">Searches the live web</div></div>
+          <div class="box"><div class="t">Academic specialist</div><div class="d">Reads research papers</div></div>
+        </div>
+        <div class="connector"></div>
+        <div class="box"><div class="t">Combined findings</div><div class="d">De-duplicated and scored for confidence</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · CONTROL -->
+  <section class="slide" aria-label="You are in control">
+    <div class="inner">
+      <p class="kicker">You're in control</p>
+      <h2>It pauses and asks you — three times.</h2>
+      <p class="lead">Nothing important happens without your OK. At each gate you can approve, tweak it first, or send it back.</p>
+      <div class="gates">
+        <div class="gate-card">
+          <div class="g-n">Gate 1</div><h3>The plan</h3>
+          <p>Review the sub-questions before the team starts.</p>
+          <div class="actions"><span class="btn primary">Approve</span><span class="btn">Edit &amp; approve</span><span class="btn">Reject</span></div>
+        </div>
+        <div class="gate-card">
+          <div class="g-n">Gate 2</div><h3>The draft</h3>
+          <p>Read the first write-up; change anything you like.</p>
+          <div class="actions"><span class="btn primary">Approve</span><span class="btn">Edit &amp; approve</span><span class="btn">Reject</span></div>
+        </div>
+        <div class="gate-card">
+          <div class="g-n">Gate 3</div><h3>The final report</h3>
+          <p>The claims are verified — give it the final nod.</p>
+          <div class="actions"><span class="btn primary">Approve</span><span class="btn">Request changes</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · TIME TRAVEL -->
+  <section class="slide" aria-label="Rewind and explore">
+    <div class="inner">
+      <p class="kicker">Rewind &amp; explore</p>
+      <h2>Every step is saved. Try a different path anytime.</h2>
+      <p class="lead">Go back to any earlier moment, change your mind, and branch a new version. The original stays exactly as it was.</p>
+      <div class="tl" aria-hidden="true">
+        <svg viewBox="0 0 760 180" role="img">
+          <path class="ln" d="M40 60 H340" />
+          <path class="ln" d="M340 60 H720" />
+          <path class="brl" d="M340 60 C 420 60, 420 130, 500 130 H720" />
+          <g>
+            <circle class="ckpt" cx="40" cy="60" r="8"/><text class="lbl" x="40" y="38" text-anchor="middle">ask</text>
+            <circle class="ckpt you" cx="180" cy="60" r="8"/><text class="lbl" x="180" y="38" text-anchor="middle">plan</text>
+            <circle class="ckpt you" cx="340" cy="60" r="9"/><text class="lbl acc" x="340" y="38" text-anchor="middle">go back here</text>
+            <circle class="ckpt" cx="500" cy="60" r="8"/><text class="lbl" x="500" y="38" text-anchor="middle">draft</text>
+            <circle class="ckpt done" cx="720" cy="60" r="8"/><text class="lbl" x="720" y="38" text-anchor="middle">done</text>
+            <circle class="ckpt fork" cx="500" cy="130" r="8"/><text class="lbl acc" x="500" y="156" text-anchor="middle">a new branch</text>
+            <circle class="ckpt done" cx="720" cy="130" r="8"/><text class="lbl" x="720" y="156" text-anchor="middle">done</text>
+          </g>
+        </svg>
+      </div>
+      <p class="note"><span class="pill"><span class="dot you"></span> fork from here</span> Explore “what if I'd chosen differently?” without losing your first run.</p>
+    </div>
+  </section>
+
+  <!-- 8 · TRUST -->
+  <section class="slide" aria-label="Why you can trust it">
+    <div class="inner">
+      <p class="kicker">Why you can trust it</p>
+      <h2>Grounded, checked, and yours to verify.</h2>
+      <div class="grid g3">
+        <div class="card"><span class="pill"><span class="dot done"></span> sourced</span><h3 style="margin-top:14px">Every claim cites a source</h3><p>Click a citation to jump straight to where it came from.</p></div>
+        <div class="card"><span class="pill"><span class="dot run"></span> checked</span><h3 style="margin-top:14px">A built-in critic re-checks it</h3><p>An automatic reviewer flags anything the sources don't support, and sends it back for another pass.</p></div>
+        <div class="card"><span class="pill"><span class="dot you"></span> your call</span><h3 style="margin-top:14px">You review before it's final</h3><p>Nothing is finished until you approve it.</p></div>
+      </div>
+      <p class="note">It's a capable assistant, not an oracle — always sanity-check anything critical.</p>
+    </div>
+  </section>
+
+  <!-- 9 · FEATURES -->
+  <section class="slide" aria-label="Built for everyone">
+    <div class="inner">
+      <p class="kicker">Built for everyone</p>
+      <h2>No setup headaches.</h2>
+      <div class="features">
+        <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></div><h4>No coding needed</h4><p>Type a question and click buttons. That's it.</p></div>
+        <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg></div><h4>Works offline</h4><p>A built-in demo mode runs with no accounts or keys.</p></div>
+        <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div><h4>Or use top AI models</h4><p>Add a key to switch on live models and web search.</p></div>
+        <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 11l4 4 4-4M5 21h14"/></svg></div><h4>Download the report</h4><p>Save it as a PDF or a Word document in one click.</p></div>
+        <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></div><h4>Light &amp; dark</h4><p>Comfortable to read in any room.</p></div>
+        <div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h4>Private by default</h4><p>Runs on your own machine; nothing leaves it unless you connect a service.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · FAQ 1 -->
+  <section class="slide" aria-label="Frequently asked questions">
+    <div class="inner">
+      <p class="kicker">FAQ · 1 of 2</p>
+      <h2>Questions, answered simply.</h2>
+      <div class="faq">
+        <div class="qa"><div class="q"><span class="mk">Q</span> Do I need to know how to code?</div><p class="a">No. You type a question in plain English and click a few buttons. There's nothing to install or configure to try it.</p></div>
+        <div class="qa"><div class="q"><span class="mk">Q</span> Where does it get its facts?</div><p class="a">From live web search and academic papers. Every point in the report links to the source it came from, so you can check it.</p></div>
+        <div class="qa"><div class="q"><span class="mk">Q</span> Can it make things up?</div><p class="a">It's built to only use what it actually finds, cite sources, and run a “critic” that re-checks the claims — and you review before it's final. Still, double-check anything important.</p></div>
+        <div class="qa"><div class="q"><span class="mk">Q</span> Is my information private?</div><p class="a">It runs on your own computer. Nothing is sent anywhere unless you choose to connect a cloud AI service.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · FAQ 2 -->
+  <section class="slide" aria-label="More frequently asked questions">
+    <div class="inner">
+      <p class="kicker">FAQ · 2 of 2</p>
+      <h2>A few more.</h2>
+      <div class="faq">
+        <div class="qa"><div class="q"><span class="mk">Q</span> Does it cost anything?</div><p class="a">The demo mode is free. Using live AI models draws on your own provider account — usually just a few cents per research run.</p></div>
+        <div class="qa"><div class="q"><span class="mk">Q</span> What does “approve” mean?</div><p class="a">At three key moments it pauses and asks you to OK the plan, the draft, and the final report. You can also edit it first, or send it back.</p></div>
+        <div class="qa"><div class="q"><span class="mk">Q</span> How long does it take?</div><p class="a">Usually under a minute in demo mode, and a little longer with live models — you watch each step happen.</p></div>
+        <div class="qa"><div class="q"><span class="mk">Q</span> What if a source is unavailable?</div><p class="a">It quietly skips that one and carries on with the rest, so a single hiccup never stops your research.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 · CLOSING -->
+  <section class="slide" aria-label="Get started">
+    <div class="inner">
+      <p class="kicker">Get started</p>
+      <h2>Ask your first question.</h2>
+      <p class="lead">Open the app, and you're four clicks from a cited report.</p>
+      <div class="steps">
+        <div class="s"><div class="n">01</div><div class="t">Open the app</div><div class="d">In your browser, no login.</div></div>
+        <div class="s"><div class="n">02</div><div class="t">Ask something</div><div class="d">Type it, or pick an example.</div></div>
+        <div class="s"><div class="n">03</div><div class="t">Approve the plan</div><div class="d">And watch the team work.</div></div>
+        <div class="s"><div class="n">04</div><div class="t">Get your report</div><div class="d">Review, approve, download.</div></div>
+      </div>
+      <p class="note" style="margin-top:38px"><span class="logo" style="width:20px;height:20px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M7.6 7.4 10.8 16M16.4 7.4 13.2 16M8 6h8"/></svg></span> <strong style="color:var(--ink)">Cerebro</strong> — an instrument for thinking.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="chrome bottom">
+  <div class="dots" id="dots" role="tablist" aria-label="Slides"></div>
+  <div class="nav-btns">
+    <button class="iconbtn" id="prev" aria-label="Previous slide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <button class="iconbtn" id="next" aria-label="Next slide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+    var total = slides.length;
+    var i = 0;
+    var cur = document.getElementById("cur");
+    var totalEl = document.getElementById("total");
+    var progress = document.getElementById("progress");
+    var prev = document.getElementById("prev");
+    var next = document.getElementById("next");
+    var dotsWrap = document.getElementById("dots");
+    totalEl.textContent = String(total).padStart(2, "0");
+
+    var dots = slides.map(function (_, n) {
+      var b = document.createElement("button");
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-label", "Go to slide " + (n + 1));
+      b.addEventListener("click", function () { go(n); });
+      dotsWrap.appendChild(b);
+      return b;
+    });
+
+    function go(n) {
+      i = Math.max(0, Math.min(total - 1, n));
+      slides.forEach(function (s, n2) { s.classList.toggle("is-active", n2 === i); });
+      dots.forEach(function (d, n2) {
+        d.classList.toggle("on", n2 === i);
+        d.setAttribute("aria-selected", n2 === i ? "true" : "false");
+      });
+      cur.textContent = String(i + 1).padStart(2, "0");
+      progress.style.width = ((i) / (total - 1)) * 100 + "%";
+      prev.disabled = i === 0;
+      next.disabled = i === total - 1;
+      var inner = slides[i].querySelector(".inner");
+      if (inner) inner.scrollTop = 0;
+    }
+
+    prev.addEventListener("click", function () { go(i - 1); });
+    next.addEventListener("click", function () { go(i + 1); });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(i + 1); }
+      else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(i - 1); }
+      else if (e.key === "Home") { e.preventDefault(); go(0); }
+      else if (e.key === "End") { e.preventDefault(); go(total - 1); }
+    });
+
+    var sx = 0, sy = 0;
+    document.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener("touchend", function (e) {
+      var dx = e.changedTouches[0].clientX - sx;
+      var dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) go(i + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+
+    go(0);
+  })();
+</script>
+
+</body>
+</html>

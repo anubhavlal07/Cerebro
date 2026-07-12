@@ -44,7 +44,9 @@ export function ControlPanel({
         <Pill tone={status.tone}>{status.label}</Pill>
       </RegionHead>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto p-3.5">
+      {/* [&>*]:shrink-0 keeps each panel (esp. the HITL card + its action buttons) at its
+          natural height so nothing gets squished on short screens — the column scrolls instead. */}
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto p-3.5 [&>*]:shrink-0">
         {run.interrupt ? (
           <HitlCard
             key={`${run.interrupt.node}-${run.interrupt.kind}`}

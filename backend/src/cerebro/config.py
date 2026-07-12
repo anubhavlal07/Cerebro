@@ -22,6 +22,7 @@ from pydantic import Field, ValidationError, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 Provider = Literal["google", "anthropic", "mock"]
+ProviderChoice = Literal["auto", "google", "anthropic", "mock"]
 ModelRole = Literal["planner", "lead", "specialist", "synthesizer", "critic"]
 
 
@@ -50,14 +51,18 @@ class Settings(BaseSettings):
     anthropic_api_key: str | None = Field(default=None, alias="ANTHROPIC_API_KEY")
     tavily_api_key: str | None = Field(default=None, alias="TAVILY_API_KEY")
 
-    # --- Provider preference order used when a role has no explicit override ---
+    # --- Provider selection ---
+    # PROVIDER=auto (default) picks a provider by which key is set; "mock" forces the
+    # offline deterministic model even when keys are present; "google"/"anthropic" pin one.
+    provider_override: ProviderChoice = Field(default="auto", alias="PROVIDER")
+    # Order tried in "auto" mode.
     provider_priority: list[Provider] = Field(default=["google", "anthropic"])
 
     # --- Per-role model ids. A stronger tier for planning/criticism, a faster tier
     #     for the fan-out workers and drafting. Override any of them via env. ---
     google_model_strong: str = "gemini-2.5-pro"
     google_model_fast: str = "gemini-2.5-flash"
-    anthropic_model_strong: str = "claude-sonnet-4-5"
+    anthropic_model_strong: str = "claude-sonnet-5"
     anthropic_model_fast: str = "claude-haiku-4-5-20251001"
     model_temperature: float = 0.0
 
@@ -75,9 +80,7 @@ class Settings(BaseSettings):
     max_revisions: int = 2  # critic loop bound (no infinite revision cycles)
 
     # --- API ---
-    cors_origins: list[str] = Field(
-        default=["http://localhost:3000", "http://127.0.0.1:3000"]
-    )
+    cors_origins: list[str] = Field(default=["http://localhost:3000", "http://127.0.0.1:3000"])
     api_host: str = "127.0.0.1"
     api_port: int = 8000
 
@@ -108,7 +111,21 @@ class Settings(BaseSettings):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def active_provider(self) -> Provider:
-        """The first configured provider in priority order, else ``"mock"``."""
+        """The resolved LLM provider.
+
+        Honors the ``PROVIDER`` override when it isn't ``"auto"``: ``"mock"`` forces the
+        offline model even with keys present; ``"google"``/``"anthropic"`` pin that
+        provider, falling back to the mock if its key is missing. ``"auto"`` picks the
+        first provider whose key is set (see ``provider_priority``), else the mock.
+        """
+        override = self.provider_override
+        if override == "mock":
+            return "mock"
+        if override == "google":
+            return "google" if self.has_google else "mock"
+        if override == "anthropic":
+            return "anthropic" if self.has_anthropic else "mock"
+        # auto: detect by key presence
         for provider in self.provider_priority:
             if provider == "google" and self.has_google:
                 return "google"

@@ -7,7 +7,7 @@ any web layer.
 
 Usage::
 
-    uv run cerebro "How does speculative decoding speed up LLM inference?"
+    uv run cerebro "Is intermittent fasting actually good for you?"
     uv run cerebro --auto "..."      # auto-approve every gate (non-interactive)
 """
 
@@ -86,7 +86,7 @@ async def _run(question: str, auto: bool) -> None:
         _c("Cerebro", _BOLD), _c(f"· provider={settings.active_provider} · checkpointer={settings.checkpointer}", _DIM)
     )
     if settings.degraded_mode:
-        print(_c("Running in offline demo mode (no provider key set).", _DIM))
+        print(_c("Running in offline demo mode (deterministic mock model).", _DIM))
     print(_c(f"Question: {question}", _ACCENT))
 
     thread_id = f"cli-{uuid.uuid4().hex[:8]}"

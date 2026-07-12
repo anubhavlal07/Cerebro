@@ -5,11 +5,12 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Response
 from langchain_core.runnables import RunnableConfig
 from langgraph.types import Command
 from sse_starlette import EventSourceResponse
 
+from cerebro import export
 from cerebro.api.deps import GraphDep
 from cerebro.api.stream import event_stream
 from cerebro.logging import get_logger
@@ -47,6 +48,47 @@ async def get_history(thread_id: str, graph: GraphDep) -> HistoryResponse:
     config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
     checkpoints = [to_checkpoint_info(snap) async for snap in graph.aget_state_history(config)]
     return HistoryResponse(thread_id=thread_id, checkpoints=checkpoints)
+
+
+_DOCX_MEDIA = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+async def _report_and_title(thread_id: str, graph: GraphDep) -> tuple[str, str]:
+    config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
+    snapshot = await graph.aget_state(config)
+    report = snapshot.values.get("draft_report")
+    if not report:
+        raise HTTPException(status_code=404, detail="No report is available for this thread yet.")
+    title = str(snapshot.values.get("research_question") or "Cerebro report")
+    return str(report), title
+
+
+@router.get("/{thread_id}/report.docx", tags=["export"])
+async def download_docx(thread_id: str, graph: GraphDep) -> Response:
+    """Download the current report as a Word document."""
+    report, title = await _report_and_title(thread_id, graph)
+    data = export.to_docx(title, report)
+    filename = f"{export.slugify(title)}.docx"
+    logger.info("report.download", thread_id=thread_id, format="docx")
+    return Response(
+        content=data,
+        media_type=_DOCX_MEDIA,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get("/{thread_id}/report.pdf", tags=["export"])
+async def download_pdf(thread_id: str, graph: GraphDep) -> Response:
+    """Download the current report as a PDF."""
+    report, title = await _report_and_title(thread_id, graph)
+    data = export.to_pdf(title, report)
+    filename = f"{export.slugify(title)}.pdf"
+    logger.info("report.download", thread_id=thread_id, format="pdf")
+    return Response(
+        content=data,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.post("/{thread_id}/fork")

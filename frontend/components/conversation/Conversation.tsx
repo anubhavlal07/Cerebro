@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Pill, type PillTone } from "@/components/ui/Pill";
 import { RegionHead } from "@/components/ui/RegionHead";
+import { reportDownloadUrl } from "@/lib/client";
 import type { ResearchRun } from "@/lib/useResearchRun";
 
 import { Findings } from "./Findings";
@@ -106,8 +107,31 @@ export function Conversation({ run }: { run: ResearchRun }) {
 
             {showReport ? (
               <div>
-                <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
-                  Cerebro · report
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
+                    Cerebro · report
+                  </span>
+                  {run.threadId && !run.isStreamingReport ? (
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-muted">
+                        Download
+                      </span>
+                      <a
+                        href={reportDownloadUrl(run.threadId, "pdf")}
+                        download
+                        className="rounded-[var(--radius-sm)] border border-border bg-surface px-2 py-1 text-[11px] font-semibold text-ink transition-colors hover:border-accent hover:bg-surface-2"
+                      >
+                        PDF
+                      </a>
+                      <a
+                        href={reportDownloadUrl(run.threadId, "docx")}
+                        download
+                        className="rounded-[var(--radius-sm)] border border-border bg-surface px-2 py-1 text-[11px] font-semibold text-ink transition-colors hover:border-accent hover:bg-surface-2"
+                      >
+                        Word
+                      </a>
+                    </div>
+                  ) : null}
                 </div>
                 <Report
                   reportText={run.reportText}

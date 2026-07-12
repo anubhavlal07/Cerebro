@@ -26,9 +26,12 @@ from cerebro.graph.state import (
     UnsupportedClaim,
 )
 from cerebro.graph.stream import emit
+from cerebro.logging import get_logger
 from cerebro.models import FakeStreamingChatModel, get_model, structured_invoke
 from cerebro.tools.academic import get_academic_tool
 from cerebro.tools.search import SearchResult, SearchTool, get_search_tool
+
+logger = get_logger("cerebro.graph.reasoning")
 
 # --- Pydantic schemas for structured LLM output (real path only) ---------------
 
@@ -126,16 +129,27 @@ def _sources_block(results: list[SearchResult]) -> str:
 
 
 async def run_specialist(task: SpecialistTask) -> list[Finding]:
-    """Gather grounded findings for one sub-question, emitting each as it arrives."""
+    """Gather grounded findings for one sub-question, emitting each as it arrives.
+
+    A single specialist's failure (a flaky search API, a rate limit, an extraction
+    error) must never crash the whole run: on any error we log it, tell the UI, and
+    return no findings so the team continues with whatever the other specialists found.
+    """
     sub = task["sub_question"]
+    agent = "academic_agent" if sub["specialist"] == "academic" else "web_search_agent"
     tool = _get_tool(sub["specialist"])
     max_results = settings.academic_max_results if sub["specialist"] == "academic" else settings.search_max_results
-    results = await tool.search(sub["question"], max_results)
 
-    if settings.degraded_mode:
-        findings = _mock_findings(sub, results)
-    else:
-        findings = await _extract_findings(task["research_question"], sub, results)
+    try:
+        results = await tool.search(sub["question"], max_results)
+        if settings.degraded_mode:
+            findings = _mock_findings(sub, results)
+        else:
+            findings = await _extract_findings(task["research_question"], sub, results)
+    except Exception as exc:
+        logger.warning("specialist.failed", agent=agent, tool=tool.name, sub_question=sub["id"], error=str(exc))
+        emit("note", node=agent, message=f"{tool.name} was unavailable for this sub-question; continuing without it.")
+        return []
 
     for finding in findings:
         emit("finding", finding=finding)

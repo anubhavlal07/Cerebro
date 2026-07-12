@@ -5,10 +5,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 
 const EXAMPLES = [
-  "How does speculative decoding speed up LLM inference?",
-  "What are the trade-offs of GraphRAG vs. vanilla RAG?",
-  "How do rotary position embeddings work?",
-  "When does FlashAttention-2 beat PagedAttention for long-context serving?",
+  "Is intermittent fasting actually good for you?",
+  "Do electric cars really help the environment?",
+  "How much sleep do adults actually need?",
+  "Does working from home make people more productive?",
 ];
 
 export function QuestionComposer({
