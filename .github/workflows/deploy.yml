@@ -1,0 +1,98 @@
+name: Deploy (manual)
+
+# =============================================================================
+# MANUAL ONLY - this workflow NEVER runs on push or pull_request. A maintainer
+# must trigger it via the "Run workflow" button (workflow_dispatch), and it only
+# succeeds when the repo/org secrets + vars below are set to YOUR OWN cloud
+# credentials. Deploying is confirmation-gated: nothing here deploys anything
+# without an explicit human trigger by someone with access to those secrets.
+#
+# Required GitHub SECRETS (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   - token with "Cloudflare Pages: Edit" permission
+#   CLOUDFLARE_ACCOUNT_ID  - your Cloudflare account id
+#   FLY_API_TOKEN          - `fly tokens create deploy` output for the backend app
+#
+# Required GitHub VARIABLE:
+#   NEXT_PUBLIC_API_BASE_URL - public URL of the deployed backend
+#                              (e.g. https://cerebro-backend.fly.dev), inlined into
+#                              the static frontend bundle at build time.
+#
+# Backend runtime secrets (DATABASE_URL, POSTGRES_DSN, CORS_ORIGINS, provider keys)
+# are NOT set here - configure them once on the host with `fly secrets set ...`.
+# See docs/DEPLOYMENT.md.
+# =============================================================================
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_frontend:
+        description: "Deploy frontend to Cloudflare Pages"
+        type: boolean
+        default: true
+      deploy_backend:
+        description: "Deploy backend to Fly.io"
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ---- Frontend -> Cloudflare Pages (static export) ----
+  frontend:
+    if: ${{ inputs.deploy_frontend }}
+    name: frontend -> Cloudflare Pages
+    runs-on: ubuntu-latest
+    environment: production   # add required reviewers in repo settings to gate deploys
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_OUTPUT: export
+      NEXT_TELEMETRY_DISABLED: "1"
+      # Public URL of the deployed backend, inlined into the static bundle at build.
+      NEXT_PUBLIC_API_BASE_URL: ${{ vars.NEXT_PUBLIC_API_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static export (./out)
+        run: npm run build   # NEXT_OUTPUT=export -> static ./out
+
+      - name: Publish to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: frontend
+          command: pages deploy ./out --project-name=cerebro-web
+
+  # ---- Backend -> Fly.io (container) ----
+  backend:
+    if: ${{ inputs.deploy_backend }}
+    name: backend -> Fly.io
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy (requires the Fly app + Postgres to already exist)
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --remote-only --config fly.toml

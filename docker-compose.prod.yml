@@ -1,0 +1,92 @@
+# Production stack for Cerebro (self-hosted / single-host container deploy).
+#
+# SEPARATE from docker-compose.yml (the zero-key local demo). It runs the hardened
+# images with a real pgvector Postgres, the Postgres checkpointer, and JSON logging.
+# Supply configuration via the environment: a `.env` file in this directory is
+# auto-loaded by `docker compose`, or export the vars in your shell / host.
+#
+# The RECOMMENDED production topology puts the FRONTEND on Cloudflare Pages and the
+# BACKEND on a container host (see docs/DEPLOYMENT.md). The `frontend` service here
+# is therefore optional and gated behind the `with-frontend` profile:
+#
+#   docker compose -f docker-compose.prod.yml up -d --build                       # db + backend
+#   docker compose -f docker-compose.prod.yml --profile with-frontend up -d --build # + frontend
+#
+# Required env: POSTGRES_PASSWORD, at least one of GOOGLE_API_KEY / ANTHROPIC_API_KEY
+# (omit both to run the offline mock), and CORS_ORIGINS (must include the deployed
+# frontend URL). See the checklist in docs/DEPLOYMENT.md.
+
+services:
+  # pgvector Postgres: both the corpus vector store (DATABASE_URL) and the
+  # LangGraph checkpointer (POSTGRES_DSN) live on this instance.
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-cerebro}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}"
+      POSTGRES_DB: "${POSTGRES_DB:-cerebro}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Not published to the host; only the backend reaches it over the compose network.
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cerebro} -d ${POSTGRES_DB:-cerebro}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      ENVIRONMENT: "production"
+      API_HOST: "0.0.0.0"
+      API_PORT: "8000"
+      LOG_JSON: "true"
+      # Provider selection + keys. PROVIDER=auto flips to a live provider when a key
+      # is present, else the deterministic offline mock (keyless demo still works).
+      PROVIDER: "${PROVIDER:-auto}"
+      GOOGLE_API_KEY: "${GOOGLE_API_KEY:-}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      TAVILY_API_KEY: "${TAVILY_API_KEY:-}"
+      # Durable checkpointer -> Postgres (time-travel survives restarts).
+      CHECKPOINTER: "postgres"
+      POSTGRES_DSN: "postgresql://${POSTGRES_USER:-cerebro}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cerebro}"
+      # Corpus vector store -> pgvector on the same Postgres instance.
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-cerebro}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-cerebro}"
+      EMBEDDING_PROVIDER: "${EMBEDDING_PROVIDER:-auto}"
+      # MUST include the deployed frontend origin, JSON-array form, e.g.
+      #   CORS_ORIGINS=["https://cerebro-web.pages.dev"]
+      CORS_ORIGINS: "${CORS_ORIGINS:-[\"http://localhost:3000\"]}"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Optional: co-host the frontend here instead of Cloudflare Pages.
+  # Enable with:  --profile with-frontend
+  frontend:
+    profiles: ["with-frontend"]
+    build:
+      context: ./frontend
+      args:
+        # Browser-reachable backend URL (a public URL, NOT the compose service name).
+        NEXT_PUBLIC_API_BASE_URL: "${NEXT_PUBLIC_API_BASE_URL:?set NEXT_PUBLIC_API_BASE_URL}"
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_started
+
+volumes:
+  pgdata:

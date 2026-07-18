@@ -185,8 +185,46 @@ frontend/
   components/         graph / conversation / hitl / inspector / timeline / ui
   lib/                typed client, SSE parser, query hooks, generated types
   design-system/      DESIGN.md + tokens.css + preview.html
-docker-compose.yml
+docker-compose.yml        zero-key local demo
+docker-compose.prod.yml   hardened production stack (pgvector + Postgres checkpointer)
 ```
+
+## Deployment
+
+Full walkthrough: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. Nothing deploys automatically -
+every step needs your own cloud accounts and is confirmation-gated.
+
+**Recommended topology**
+
+```
+Browser --HTTPS/SSE--> Cloudflare Pages (static Next.js export, client SPA)
+                              |
+                     cross-origin HTTPS (CORS)
+                              v
+                 FastAPI + LangGraph container (Fly.io)
+                              |
+                              v
+                 pgvector Postgres  (checkpointer + corpus vectors)
+```
+
+- **Frontend -> Cloudflare Pages.** The web app is a pure client SPA (no SSR / route handlers /
+  middleware), so it ships as a static export (`output: export` -> `./out`). No Cloudflare adapter
+  needed. (If server-side Next features are added later, move to **OpenNext on Workers** - the
+  current Cloudflare-recommended path; `@cloudflare/next-on-pages` is deprecated.)
+- **Backend -> a container host, not a Worker.** FastAPI + LangGraph + long-lived SSE + a Postgres
+  connection pool is a container workload. Recommended default: **Fly.io** ([`backend/fly.toml`](backend/fly.toml));
+  Render / Railway work too. The same `backend/Dockerfile` runs everywhere.
+- **Database:** one pgvector Postgres serves both the LangGraph checkpointer (`POSTGRES_DSN`) and
+  the corpus vector store (`DATABASE_URL`).
+- **Offline demo survives deployment:** with no provider keys the live site still runs the
+  deterministic mock model + mock search end to end.
+
+**Build/deploy artifacts:** hardened multi-stage [`backend/Dockerfile`](backend/Dockerfile) (non-root,
+`/health` healthcheck, Postgres extra) and [`frontend/Dockerfile`](frontend/Dockerfile) (Next
+standalone, non-root); [`docker-compose.prod.yml`](docker-compose.prod.yml) for a self-hosted box;
+[`frontend/wrangler.toml`](frontend/wrangler.toml) for Pages; and a **manual** (`workflow_dispatch`)
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Required credentials and the exact
+go-live checklist are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Notes
 

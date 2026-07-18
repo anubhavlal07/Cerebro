@@ -20,6 +20,10 @@ build/
 *.sqlite-*
 cerebro_checkpoints.sqlite*
 
+# --- Uploaded document corpus (local disk store) ---
+cerebro_uploads/
+backend/cerebro_uploads/
+
 # --- Node / Next.js ---
 node_modules/
 .next/
