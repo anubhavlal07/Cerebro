@@ -1,9 +1,4 @@
-"""Server-Sent Event models — the streaming half of the API contract.
-
-Each event carries a literal ``type`` so both sides can treat the stream as a
-discriminated union. The union :data:`AnyEvent` is surfaced in the OpenAPI document
-(via a schema-anchor endpoint) so the frontend gets generated TypeScript for it.
-"""
+"""Server-Sent Event models — the streaming half of the API contract."""
 
 from __future__ import annotations
 
@@ -11,7 +6,8 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field
 
-from cerebro.schemas.api import CritiqueModel, FindingModel, StateResponse
+from cerebro.schemas.api import CritiqueModel, FindingModel, RunMetrics, StateResponse
+from cerebro.schemas.documents import IngestionStatus
 
 
 class RunStartedEvent(BaseModel):
@@ -60,9 +56,26 @@ class InterruptEvent(BaseModel):
     options: list[str] = Field(default_factory=list)
 
 
+class MetricsEvent(BaseModel):
+    """Per-run token usage, estimated cost, and latency."""
+
+    type: Literal["run_metrics"] = "run_metrics"
+    metrics: RunMetrics
+
+
 class StateEvent(BaseModel):
     type: Literal["state"] = "state"
     state: StateResponse
+
+
+class DocumentStatusEvent(BaseModel):
+    """A document's ingestion pipeline advanced to a new stage."""
+
+    type: Literal["document_status"] = "document_status"
+    document_id: str
+    status: IngestionStatus
+    progress: float | None = None
+    error: str | None = None
 
 
 class DoneEvent(BaseModel):
@@ -84,7 +97,9 @@ AnyEvent = Annotated[
     | TokenEvent
     | CritiqueEvent
     | InterruptEvent
+    | MetricsEvent
     | StateEvent
+    | DocumentStatusEvent
     | DoneEvent
     | ErrorEvent,
     Field(discriminator="type"),

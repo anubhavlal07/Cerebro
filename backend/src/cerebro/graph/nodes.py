@@ -1,11 +1,4 @@
-"""Parent-graph nodes: the planner supervisor, three HITL gates, synthesizer,
-bounded critic loop, and finalizer.
-
-HITL gates call ``interrupt(payload)`` to pause the run and hand a decision to the
-human, then use ``Command(goto=..., update=...)`` to both apply the (possibly edited)
-state and route. Because a node re-executes from the top on resume, gates keep all
-logic *after* the ``interrupt`` call.
-"""
+"""Parent-graph nodes: the planner supervisor, three HITL gates, synthesizer, bounded critic loop, and finalizer."""
 
 from __future__ import annotations
 
@@ -17,12 +10,24 @@ from langgraph.constants import END
 from langgraph.types import Command, interrupt
 
 from cerebro.config import settings
+from cerebro.corpus import get_corpus_store
 from cerebro.graph.reasoning import critique, make_plan, synthesizer_model_and_messages
 from cerebro.graph.state import ResearchState
 from cerebro.graph.stream import emit
 from cerebro.logging import get_logger, log_resume
 
 logger = get_logger("cerebro.graph.nodes")
+
+
+async def _corpus_available(document_ids: list[str] | None) -> bool:
+    """Whether document-grounded retrieval is possible for this run."""
+    if document_ids is not None:
+        return bool(document_ids)
+    try:
+        docs = await get_corpus_store().list_documents()
+    except Exception:
+        return False
+    return any(doc.status == "ready" for doc in docs)
 
 
 def _thread_id(config: RunnableConfig) -> str:
@@ -38,15 +43,14 @@ def _text(content: object) -> str:
     return str(content)
 
 
-# --- Planner (supervisor) -------------------------------------------------------
-
-
 async def planner(state: ResearchState) -> dict[str, object]:
     """Decompose the question into a routed research plan."""
     question = state["research_question"]
+    document_ids = state.get("document_ids")
+    corpus_available = await _corpus_available(document_ids)
     emit("note", node="planner", message="Decomposing the question into a research plan.")
-    plan = await make_plan(question)
-    logger.info("planner.plan", count=len(plan))
+    plan = await make_plan(question, corpus_available=corpus_available, document_ids=document_ids)
+    logger.info("planner.plan", count=len(plan), corpus_available=corpus_available)
     return {
         "plan": plan,
         "plan_approved": False,
@@ -76,9 +80,6 @@ async def plan_gate(state: ResearchState, config: RunnableConfig) -> Command[Lit
         goto="research_team",
         update={"plan_approved": True, "plan": edited_plan, "human_decision": decision},
     )
-
-
-# --- Synthesizer ----------------------------------------------------------------
 
 
 async def synthesizer(state: ResearchState) -> dict[str, object]:
@@ -128,9 +129,6 @@ async def draft_gate(state: ResearchState, config: RunnableConfig) -> Command[Li
     return Command(goto="critic", update={"draft_report": edited_draft, "human_decision": decision})
 
 
-# --- Critic (bounded loop) ------------------------------------------------------
-
-
 async def critic(state: ResearchState) -> dict[str, object]:
     """Verify each claim against the findings; flag unsupported statements."""
     question = state["research_question"]
@@ -151,9 +149,6 @@ def route_after_critic(state: ResearchState) -> Literal["synthesizer", "finalize
     if crit and crit["verdict"] == "revise" and revision <= settings.max_revisions:
         return "synthesizer"
     return "finalize"
-
-
-# --- Finalize (HITL gate #3) ----------------------------------------------------
 
 
 async def finalize(state: ResearchState, config: RunnableConfig) -> Command[str]:

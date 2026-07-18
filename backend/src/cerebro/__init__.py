@@ -1,6 +1,3 @@
-"""Cerebro backend package.
-
-A hierarchical, human-in-the-loop deep-research agent built on LangGraph.
-"""
+"""Cerebro backend package."""
 
 __version__ = "0.1.0"

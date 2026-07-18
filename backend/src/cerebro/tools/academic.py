@@ -1,8 +1,4 @@
-"""Academic search (arXiv) behind the same :class:`SearchTool` shape.
-
-Uses the ``arxiv`` package when available/online; otherwise a deterministic mock so
-the academic specialist still contributes evidence offline.
-"""
+"""Academic search (arXiv) behind the same :class:`SearchTool` shape."""
 
 from __future__ import annotations
 
@@ -22,7 +18,6 @@ class ArxivTool:
     name = "arxiv"
 
     async def search(self, query: str, max_results: int) -> list[SearchResult]:
-        # ``arxiv`` is synchronous; run it off the event loop.
         return await asyncio.to_thread(self._search_sync, query, max_results)
 
     def _search_sync(self, query: str, max_results: int) -> list[SearchResult]:
@@ -73,11 +68,7 @@ class MockAcademicTool:
 
 
 def get_academic_tool() -> ArxivTool | MockAcademicTool:
-    """Return the academic tool: real arXiv if online, else the mock.
-
-    In degraded (no-key) mode we prefer the mock to keep the demo fully offline and
-    deterministic; set a provider key to use the live arXiv API.
-    """
+    """Return the academic tool: real arXiv if online, else the mock."""
     if settings.degraded_mode:
         logger.info("academic_tool.selected", tool="mock-arxiv", reason="degraded mode")
         return MockAcademicTool()

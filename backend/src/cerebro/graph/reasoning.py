@@ -1,10 +1,4 @@
-"""The "brain" behind each node.
-
-Every function here has two paths: a real path that calls the configured LLM, and a
-deterministic offline path used in degraded mode. Nodes stay thin by delegating all
-model/tool work to these functions. Structured-output calls only ever run on the real
-path (the fake model can't do tool-calling).
-"""
+"""The "brain" behind each node."""
 
 from __future__ import annotations
 
@@ -16,6 +10,7 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from cerebro.config import settings
+from cerebro.corpus import get_corpus_tool
 from cerebro.graph import prompts
 from cerebro.graph.state import (
     Critique,
@@ -33,13 +28,11 @@ from cerebro.tools.search import SearchResult, SearchTool, get_search_tool
 
 logger = get_logger("cerebro.graph.reasoning")
 
-# --- Pydantic schemas for structured LLM output (real path only) ---------------
-
 
 class _PlanItem(BaseModel):
     question: str = Field(description="A focused sub-question.")
     rationale: str = Field(description="Why this sub-question matters.")
-    specialist: Specialist = Field(description="'web' or 'academic'.")
+    specialist: Specialist = Field(description="'web', 'academic', or 'corpus'.")
 
 
 class _Plan(BaseModel):
@@ -68,9 +61,6 @@ class _Critique(BaseModel):
     notes: str = ""
 
 
-# --- Small deterministic id helpers --------------------------------------------
-
-
 def _sid(question: str, index: int) -> str:
     return "sq_" + hashlib.sha256(f"{question}|{index}".encode()).hexdigest()[:8]
 
@@ -79,31 +69,52 @@ def _fid(sub_question_id: str, source: str, claim: str) -> str:
     return "f_" + hashlib.sha256(f"{sub_question_id}|{source}|{claim}".encode()).hexdigest()[:8]
 
 
-# --- Planner --------------------------------------------------------------------
-
-
-async def make_plan(question: str) -> list[SubQuestion]:
+async def make_plan(
+    question: str,
+    *,
+    corpus_available: bool = False,
+    document_ids: list[str] | None = None,
+) -> list[SubQuestion]:
     """Decompose ``question`` into a routed research plan."""
     if settings.degraded_mode:
-        return _mock_plan(question)
+        return _mock_plan(question, corpus_available=corpus_available or bool(document_ids))
 
     plan: _Plan = await structured_invoke(
         "planner",
         _Plan,
-        [SystemMessage(prompts.PLANNER_SYSTEM), HumanMessage(prompts.planner_user(question))],
+        [
+            SystemMessage(prompts.planner_system(corpus_available)),
+            HumanMessage(prompts.planner_user(question)),
+        ],
     )
-    return [
+    result = [
         SubQuestion(
             id=_sid(question, i),
             question=item.question,
             rationale=item.rationale,
-            specialist=item.specialist if item.specialist in ("web", "academic") else "web",
+            specialist=(
+                item.specialist
+                if item.specialist in ("web", "academic") or (item.specialist == "corpus" and corpus_available)
+                else "web"
+            ),
         )
         for i, item in enumerate(plan.sub_questions)
     ]
+    if corpus_available and not any(sq["specialist"] == "corpus" for sq in result):
+        topic = question.strip().rstrip("?").strip()
+        result.insert(
+            1 if len(result) > 1 else len(result),
+            SubQuestion(
+                id=_sid(question, len(result)),
+                question=f"What do the uploaded documents say about {topic}?",
+                rationale="Ground the answer in the run's own document corpus.",
+                specialist="corpus",
+            ),
+        )
+    return result
 
 
-def _mock_plan(question: str) -> list[SubQuestion]:
+def _mock_plan(question: str, *, corpus_available: bool = False) -> list[SubQuestion]:
     topic = question.strip().rstrip("?").strip()
     blueprint: list[tuple[str, str, Specialist]] = [
         (f"What is the current state of the art in {topic}?", "Establish the baseline landscape.", "web"),
@@ -111,17 +122,43 @@ def _mock_plan(question: str) -> list[SubQuestion]:
         (f"What are the main practical trade-offs in {topic}?", "Surface engineering constraints.", "web"),
         (f"What open problems remain in {topic}?", "Identify gaps and future directions.", "academic"),
     ]
+    if corpus_available:
+        blueprint.insert(
+            1,
+            (
+                f"What do the uploaded documents say about {topic}?",
+                "Ground the answer in the run's own document corpus.",
+                "corpus",
+            ),
+        )
     return [
         SubQuestion(id=_sid(question, i), question=q, rationale=r, specialist=s)
         for i, (q, r, s) in enumerate(blueprint)
     ]
 
 
-# --- Specialists ----------------------------------------------------------------
+def _get_tool(specialist: Specialist, document_ids: list[str] | None = None) -> SearchTool:
+    if specialist == "academic":
+        return get_academic_tool()
+    if specialist == "corpus":
+        return get_corpus_tool(document_ids)
+    return get_search_tool()
 
 
-def _get_tool(specialist: Specialist) -> SearchTool:
-    return get_academic_tool() if specialist == "academic" else get_search_tool()
+def _max_results(specialist: Specialist) -> int:
+    if specialist == "academic":
+        return settings.academic_max_results
+    if specialist == "corpus":
+        return settings.retrieval_top_k
+    return settings.search_max_results
+
+
+def _agent_name(specialist: Specialist) -> str:
+    if specialist == "academic":
+        return "academic_agent"
+    if specialist == "corpus":
+        return "corpus_agent"
+    return "web_search_agent"
 
 
 def _sources_block(results: list[SearchResult]) -> str:
@@ -129,21 +166,16 @@ def _sources_block(results: list[SearchResult]) -> str:
 
 
 async def run_specialist(task: SpecialistTask) -> list[Finding]:
-    """Gather grounded findings for one sub-question, emitting each as it arrives.
-
-    A single specialist's failure (a flaky search API, a rate limit, an extraction
-    error) must never crash the whole run: on any error we log it, tell the UI, and
-    return no findings so the team continues with whatever the other specialists found.
-    """
+    """Gather grounded findings for one sub-question, emitting each as it arrives."""
     sub = task["sub_question"]
-    agent = "academic_agent" if sub["specialist"] == "academic" else "web_search_agent"
-    tool = _get_tool(sub["specialist"])
-    max_results = settings.academic_max_results if sub["specialist"] == "academic" else settings.search_max_results
+    agent = _agent_name(sub["specialist"])
+    tool = _get_tool(sub["specialist"], task.get("document_ids"))
+    max_results = _max_results(sub["specialist"])
 
     try:
         results = await tool.search(sub["question"], max_results)
         if settings.degraded_mode:
-            findings = _mock_findings(sub, results)
+            findings = await _mock_findings(sub, results)
         else:
             findings = await _extract_findings(task["research_question"], sub, results)
     except Exception as exc:
@@ -156,10 +188,12 @@ async def run_specialist(task: SpecialistTask) -> list[Finding]:
     return findings
 
 
-def _mock_findings(sub: SubQuestion, results: list[SearchResult]) -> list[Finding]:
+async def _mock_findings(sub: SubQuestion, results: list[SearchResult]) -> list[Finding]:
+    specialist = sub["specialist"]
     findings: list[Finding] = []
     for r in results:
         claim = r.title
+        locator = r.locator if specialist == "corpus" else None
         findings.append(
             Finding(
                 id=_fid(sub["id"], r.url, claim),
@@ -169,6 +203,8 @@ def _mock_findings(sub: SubQuestion, results: list[SearchResult]) -> list[Findin
                 claim=claim,
                 evidence=r.snippet,
                 confidence=r.score,
+                source_type=specialist,
+                locator=locator,
             )
         )
     return findings
@@ -185,11 +221,14 @@ async def _extract_findings(question: str, sub: SubQuestion, results: list[Searc
             HumanMessage(prompts.specialist_user(question, sub["question"], _sources_block(results))),
         ],
     )
+    specialist = sub["specialist"]
     url_by_index = {str(i + 1): r.url for i, r in enumerate(results)}
     title_by_url = {r.url: r.title for r in results}
+    locator_by_url = {r.url: r.locator for r in results}
     findings: list[Finding] = []
     for ef in extraction.findings:
         source = url_by_index.get(ef.source.strip("[]"), ef.source)
+        locator = locator_by_url.get(source) if specialist == "corpus" else None
         findings.append(
             Finding(
                 id=_fid(sub["id"], source, ef.claim),
@@ -199,12 +238,11 @@ async def _extract_findings(question: str, sub: SubQuestion, results: list[Searc
                 claim=ef.claim,
                 evidence=ef.evidence,
                 confidence=max(0.0, min(1.0, ef.confidence)),
+                source_type=specialist,
+                locator=locator,
             )
         )
     return findings
-
-
-# --- Synthesizer ----------------------------------------------------------------
 
 
 def _numbered_findings(findings: list[Finding]) -> str:
@@ -215,11 +253,7 @@ def _numbered_findings(findings: list[Finding]) -> str:
 
 
 def synthesizer_model_and_messages(question: str, findings: list[Finding]) -> tuple[BaseChatModel, list[BaseMessage]]:
-    """Return the model + messages to stream for the draft report.
-
-    In degraded mode this returns a fake model preloaded with a deterministic,
-    fully-grounded report so streaming behaves identically to the real path.
-    """
+    """Return the model + messages to stream for the draft report."""
     findings_block = _numbered_findings(findings)
     messages: list[BaseMessage] = [
         SystemMessage(prompts.SYNTHESIZER_SYSTEM),
@@ -258,9 +292,6 @@ def build_report(question: str, findings: list[Finding]) -> str:
     return "\n".join(lines)
 
 
-# --- Critic ---------------------------------------------------------------------
-
-
 async def critique(question: str, draft: str, findings: list[Finding], revision_count: int) -> Critique:
     """Verify each claim in ``draft`` against ``findings``."""
     if settings.degraded_mode:
@@ -283,8 +314,6 @@ async def critique(question: str, draft: str, findings: list[Finding], revision_
 
 
 def _mock_critique(findings: list[Finding], revision_count: int) -> Critique:
-    # Flag one weak claim on the first pass so the critic->team loop is visible on
-    # stage, then pass on the next pass. Deterministic and bounded.
     if revision_count == 0 and findings:
         weakest = min(findings, key=lambda f: f["confidence"])
         return Critique(

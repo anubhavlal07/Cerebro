@@ -1,11 +1,4 @@
-"""Render the compiled graph topology to Mermaid text (+ PNG when possible).
-
-Produces a slide-ready picture of Cerebro's graph. Mermaid *text* is always written
-(no network needed); the PNG is attempted via ``draw_mermaid_png`` and skipped with a
-clear message if it can't be produced offline.
-
-    uv run python scripts/render_graph.py [output_dir]
-"""
+"""Render the compiled graph topology to Mermaid text (+ PNG when possible)."""
 
 from __future__ import annotations
 
@@ -31,7 +24,7 @@ async def _render(out_dir: Path) -> None:
             png_path = out_dir / "graph.png"
             png_path.write_bytes(png)
             print(f"wrote {png_path}")
-        except Exception as exc:  # offline / no renderer available
+        except Exception as exc:
             print(f"PNG skipped ({type(exc).__name__}: {exc}).")
             print("The Mermaid text above renders at https://mermaid.live or in any Mermaid viewer.")
 

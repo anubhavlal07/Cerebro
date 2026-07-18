@@ -6,14 +6,12 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-# --- Domain models (wire mirrors of the graph's TypedDicts) --------------------
-
 
 class SubQuestionModel(BaseModel):
     id: str
     question: str
     rationale: str
-    specialist: Literal["web", "academic"]
+    specialist: Literal["web", "academic", "corpus"]
 
 
 class FindingModel(BaseModel):
@@ -24,6 +22,8 @@ class FindingModel(BaseModel):
     claim: str
     evidence: str
     confidence: float
+    source_type: Literal["web", "academic", "corpus"] = "web"
+    locator: str | None = None
 
 
 class UnsupportedClaimModel(BaseModel):
@@ -42,6 +42,26 @@ class MessageModel(BaseModel):
     content: str
 
 
+class RunNodeMetrics(BaseModel):
+    """Token/latency usage attributed to a single graph node within a run."""
+
+    node: str
+    tokens_in: int = 0
+    tokens_out: int = 0
+    latency_ms: float = 0.0
+
+
+class RunMetrics(BaseModel):
+    """Per-run token usage, estimated cost, and latency."""
+
+    tokens_in: int = 0
+    tokens_out: int = 0
+    est_cost_usd: float = 0.0
+    latency_ms: float = 0.0
+    estimated: bool = False
+    per_node: list[RunNodeMetrics] = Field(default_factory=list)
+
+
 class StateValues(BaseModel):
     """A JSON-safe projection of the graph's ``ResearchState`` channels."""
 
@@ -56,19 +76,15 @@ class StateValues(BaseModel):
     messages: list[MessageModel] = Field(default_factory=list)
 
 
-# --- Requests ------------------------------------------------------------------
-
-
 class RunRequest(BaseModel):
     question: str = Field(min_length=1, description="The research question to investigate.")
+    document_ids: list[str] | None = Field(
+        default=None, description="Optional run scope: restrict corpus retrieval to these uploaded documents."
+    )
 
 
 class ResumeRequest(BaseModel):
-    """A human decision that resumes an interrupted run.
-
-    ``plan``/``draft`` carry the *edited* state for edit-and-approve; they are folded
-    back into the graph via ``Command(resume=...)``.
-    """
+    """A human decision that resumes an interrupted run."""
 
     action: Literal["approve", "edit", "reject", "request_changes"]
     plan: list[SubQuestionModel] | None = None
@@ -95,9 +111,6 @@ class ForkRequest(BaseModel):
     decision: ResumeRequest | None = Field(
         default=None, description="If the fork point awaits input, resume with this."
     )
-
-
-# --- Responses -----------------------------------------------------------------
 
 
 class CreateThreadResponse(BaseModel):
@@ -137,9 +150,6 @@ class ErrorResponse(BaseModel):
 
     error: str
     detail: str | None = None
-
-
-# --- Graph topology (so the UI renders the real graph, not a hardcoded guess) ---
 
 
 class GraphNode(BaseModel):

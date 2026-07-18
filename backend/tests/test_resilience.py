@@ -1,8 +1,4 @@
-"""A failing specialist tool must degrade gracefully, never crash the run.
-
-Reproduces the real-world incident where the arXiv API returned HTTP 500 during the
-parallel fan-out and took the whole run down.
-"""
+"""A failing specialist tool must degrade gracefully, never crash the run."""
 
 from __future__ import annotations
 
@@ -24,20 +20,16 @@ class _BoomTool:
 
 
 async def test_run_specialist_swallows_tool_failure(monkeypatch) -> None:
-    monkeypatch.setattr(reasoning, "_get_tool", lambda spec: _BoomTool())
+    monkeypatch.setattr(reasoning, "_get_tool", lambda spec, document_ids=None: _BoomTool())
     task = {
         "research_question": "q",
         "sub_question": {"id": "sq1", "question": "why?", "rationale": "r", "specialist": "academic"},
     }
-    # Must return [] rather than raise.
     assert await reasoning.run_specialist(task) == []
 
 
-async def test_run_completes_when_one_specialist_fails(
-    graph: CompiledStateGraph, monkeypatch
-) -> None:
-    # Academic specialist's tool blows up; web specialists (mock) still work.
-    def flaky_get_tool(specialist: str):
+async def test_run_completes_when_one_specialist_fails(graph: CompiledStateGraph, monkeypatch) -> None:
+    def flaky_get_tool(specialist: str, document_ids=None):
         return _BoomTool() if specialist == "academic" else get_search_tool()
 
     monkeypatch.setattr(reasoning, "_get_tool", flaky_get_tool)

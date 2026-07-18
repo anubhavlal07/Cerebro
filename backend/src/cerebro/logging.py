@@ -1,9 +1,4 @@
-"""Structured logging via ``structlog``.
-
-Human-readable console output locally; JSON in production. A pair of helpers make
-the HITL lifecycle (``interrupt`` raised / ``resume`` received) easy to spot in the
-logs, because those are the moments narrated live on stage.
-"""
+"""Structured logging via ``structlog``."""
 
 from __future__ import annotations
 
@@ -59,3 +54,17 @@ def log_interrupt(thread_id: str, kind: str, **fields: Any) -> None:
 def log_resume(thread_id: str, kind: str, action: str, **fields: Any) -> None:
     """Log that a human decision resumed the graph."""
     get_logger("cerebro.hitl").info("interrupt.resumed", thread_id=thread_id, kind=kind, action=action, **fields)
+
+
+def log_run_metrics(thread_id: str, metrics: dict[str, Any]) -> None:
+    """Log the run's token/cost/latency totals as a single structured ``run.metrics`` line."""
+    get_logger("cerebro.metrics").info(
+        "run.metrics",
+        thread_id=thread_id,
+        tokens_in=metrics.get("tokens_in", 0),
+        tokens_out=metrics.get("tokens_out", 0),
+        est_cost_usd=metrics.get("est_cost_usd", 0.0),
+        latency_ms=metrics.get("latency_ms", 0.0),
+        estimated=metrics.get("estimated", False),
+        nodes=len(metrics.get("per_node", [])),
+    )

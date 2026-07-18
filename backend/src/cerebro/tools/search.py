@@ -1,10 +1,4 @@
-"""Web search behind a small :class:`SearchTool` interface.
-
-The default implementation calls Tavily. When no ``TAVILY_API_KEY`` is configured
-the factory returns :class:`MockSearchTool`, which fabricates *deterministic*,
-offline results derived from the query — so the research loop runs end-to-end with
-zero network access or keys.
-"""
+"""Web search behind a small :class:`SearchTool` interface."""
 
 from __future__ import annotations
 
@@ -25,7 +19,8 @@ class SearchResult:
     title: str
     url: str
     snippet: str
-    score: float  # relevance 0.0 - 1.0
+    score: float
+    locator: str | None = None
 
 
 @runtime_checkable
@@ -66,11 +61,7 @@ class TavilySearchTool:
 
 
 class MockSearchTool:
-    """Deterministic, offline web-search stand-in.
-
-    Results are seeded from a hash of the query so runs are reproducible (important
-    for a live demo and for tests), while still looking plausible.
-    """
+    """Deterministic, offline web-search stand-in."""
 
     name = "mock-web"
 

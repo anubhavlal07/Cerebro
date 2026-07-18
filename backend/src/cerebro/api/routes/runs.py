@@ -22,10 +22,12 @@ logger = get_logger("cerebro.api.runs")
 @router.post("/{thread_id}/runs")
 async def start_run(thread_id: str, body: RunRequest, graph: GraphDep) -> EventSourceResponse:
     """Start (or restart) a research run for ``thread_id`` and stream its events."""
-    logger.info("run.start", thread_id=thread_id)
+    logger.info("run.start", thread_id=thread_id, document_ids=len(body.document_ids or []))
     config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
     graph_input: Any = {"research_question": body.question, "messages": [HumanMessage(content=body.question)]}
-    return EventSourceResponse(event_stream(graph, graph_input, config, thread_id))
+    if body.document_ids:
+        graph_input["document_ids"] = body.document_ids
+    return EventSourceResponse(event_stream(graph, graph_input, config, thread_id, new_run=True))
 
 
 @router.post("/{thread_id}/resume")

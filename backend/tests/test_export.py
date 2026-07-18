@@ -17,7 +17,7 @@ _MD = "# Title\n\n**Summary.** A grounded claim [1].\n\n## Section\n\n- point on
 def test_exporters_produce_valid_files() -> None:
     docx = export.to_docx("my question", _MD)
     pdf = export.to_pdf("my question", _MD)
-    assert docx[:2] == b"PK" and len(docx) > 1000  # a real .docx (zip container)
+    assert docx[:2] == b"PK" and len(docx) > 1000
     assert pdf[:4] == b"%PDF" and len(pdf) > 400
     assert export.slugify("My Question?!") == "my-question"
 
@@ -30,10 +30,8 @@ async def test_report_download_endpoints() -> None:
 
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test", timeout=30) as client:
-        # No report yet -> 404
         assert (await client.get("/threads/t-export/report.pdf")).status_code == 404
 
-        # Drive the graph to the draft gate so a report exists.
         await graph.ainvoke({"research_question": "vector databases", "messages": [HumanMessage("q")]}, config)
         await graph.ainvoke(Command(resume={"action": "approve"}), config)
         assert (await graph.aget_state(config)).values.get("draft_report")

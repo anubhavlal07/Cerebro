@@ -1,0 +1,184 @@
+{
+  "_comment": "Curated Cerebro eval set. Corpus docs are engineered so each gold page shares distinctive terms with the retrieval_query while distractor pages share none, which makes the offline hybrid retriever's sparse arm rank gold chunks above distractors deterministically. One short page == one chunk, so page i of doc D has chunk id 'D#i'.",
+  "cases": [
+    {
+      "id": "web-microservices",
+      "category": "web",
+      "question": "What are the practical trade-offs of adopting a microservices architecture?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 5,
+      "required_specialists": ["web"],
+      "forbidden_specialists": ["corpus"],
+      "expected_keywords": ["microservices", "architecture", "trade-offs"],
+      "seed_corpus": [],
+      "gold_chunk_ids": [],
+      "retrieval_query": null
+    },
+    {
+      "id": "web-vector-index",
+      "category": "web",
+      "question": "How should I choose between HNSW and IVF vector indexes for low-latency similarity search?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 5,
+      "required_specialists": ["web"],
+      "forbidden_specialists": ["corpus"],
+      "expected_keywords": ["hnsw", "ivf", "latency"],
+      "seed_corpus": [],
+      "gold_chunk_ids": [],
+      "retrieval_query": null
+    },
+    {
+      "id": "web-rate-limiting",
+      "category": "web",
+      "question": "What are common strategies for API rate limiting at scale?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 5,
+      "required_specialists": ["web"],
+      "forbidden_specialists": ["corpus"],
+      "expected_keywords": ["rate", "limiting", "api"],
+      "seed_corpus": [],
+      "gold_chunk_ids": [],
+      "retrieval_query": null
+    },
+    {
+      "id": "web-tracing",
+      "category": "web",
+      "question": "What are best practices for distributed tracing in production systems?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 5,
+      "required_specialists": ["web"],
+      "forbidden_specialists": ["corpus"],
+      "expected_keywords": ["tracing", "distributed", "production"],
+      "seed_corpus": [],
+      "gold_chunk_ids": [],
+      "retrieval_query": null
+    },
+    {
+      "id": "corpus-atlas",
+      "category": "corpus",
+      "question": "According to our uploaded Atlas spec, what are the rate limit, vector index, and chunking settings?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": ["corpus"],
+      "forbidden_specialists": [],
+      "expected_keywords": ["rate", "vector", "hnsw", "chunking"],
+      "seed_corpus": [
+        {
+          "doc_id": "atlas-spec",
+          "filename": "atlas-spec.txt",
+          "pages": [
+            "Project Atlas enforces a per tenant API rate limit of five hundred requests per minute at the gateway.",
+            "Atlas stores document embeddings in a vector index built on pgvector using HNSW with m sixteen.",
+            "The onboarding checklist covers laptop setup, badge photos, and the quarterly parking permit lottery.",
+            "Team socials happen on the first Friday of every month in the downtown office lounge.",
+            "Atlas ingestion applies chunking with a window of five hundred twelve tokens and an overlap of sixty four tokens."
+          ]
+        }
+      ],
+      "gold_chunk_ids": ["atlas-spec#0", "atlas-spec#1", "atlas-spec#4"],
+      "retrieval_query": "Atlas rate limit vector index HNSW chunking overlap tokens"
+    },
+    {
+      "id": "corpus-mlops",
+      "category": "corpus",
+      "question": "From our ML runbook, how are model training, the feature store, and model rollback handled?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": ["corpus"],
+      "forbidden_specialists": [],
+      "expected_keywords": ["training", "feature store", "rollback", "accuracy"],
+      "seed_corpus": [
+        {
+          "doc_id": "ml-runbook",
+          "filename": "ml-runbook.md",
+          "pages": [
+            "Model training runs on eight A100 GPU accelerators using mixed precision to shorten epoch time.",
+            "The feature store serves precomputed embeddings to the ranking model at inference.",
+            "Remember to submit expense reports before the end of each fiscal quarter.",
+            "Model rollback is triggered automatically when live accuracy drops below the guardrail threshold.",
+            "Desk assignments rotate monthly; contact facilities for standing desk requests.",
+            "Lunch is catered on Thursdays; dietary preferences go in the shared spreadsheet."
+          ]
+        }
+      ],
+      "gold_chunk_ids": ["ml-runbook#0", "ml-runbook#1", "ml-runbook#3"],
+      "retrieval_query": "model training GPU feature store embeddings inference rollback accuracy guardrail"
+    },
+    {
+      "id": "corpus-finance",
+      "category": "corpus",
+      "question": "What does our finance handbook say about revenue recognition, procurement approvals, and travel expenses?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": ["corpus"],
+      "forbidden_specialists": [],
+      "expected_keywords": ["revenue", "procurement", "travel"],
+      "seed_corpus": [
+        {
+          "doc_id": "finance-handbook",
+          "filename": "finance-handbook.txt",
+          "pages": [
+            "Quarterly revenue recognition follows the subscription milestone schedule for enterprise contracts.",
+            "The gym reimbursement covers up to fifty dollars per month with a valid receipt.",
+            "Procurement above ten thousand dollars requires two director level approvals before purchase.",
+            "Travel expenses must be filed within thirty days using the corporate card portal.",
+            "Volunteer days off can be scheduled twice a year through the people team."
+          ]
+        }
+      ],
+      "gold_chunk_ids": ["finance-handbook#0", "finance-handbook#2", "finance-handbook#3"],
+      "retrieval_query": "revenue recognition subscription procurement approvals travel expenses"
+    },
+    {
+      "id": "mixed-security",
+      "category": "mixed",
+      "question": "Based on our security policy, how are credentials, authentication, and encryption handled, and how does that compare to industry norms?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": ["corpus", "web", "academic"],
+      "forbidden_specialists": [],
+      "expected_keywords": ["credentials", "authentication", "encryption"],
+      "seed_corpus": [
+        {
+          "doc_id": "sec-policy",
+          "filename": "security-policy.txt",
+          "pages": [
+            "All production database credentials must be rotated every ninety days; credential rotation is mandatory.",
+            "Access to the payments service requires hardware two factor authentication for every engineer.",
+            "The company picnic is scheduled for late July near the riverside pavilion this year.",
+            "Customer data at rest uses encryption with AES two hundred fifty six managed keys.",
+            "Meeting rooms can be booked through the internal calendar up to a fortnight ahead."
+          ]
+        }
+      ],
+      "gold_chunk_ids": ["sec-policy#0", "sec-policy#1", "sec-policy#3"],
+      "retrieval_query": "production credentials rotation two factor authentication encryption AES"
+    },
+    {
+      "id": "mixed-support",
+      "category": "mixed",
+      "question": "Using our support knowledge base, how do password resets, refunds, and account deletion work, and what are common industry practices?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": ["corpus", "web", "academic"],
+      "forbidden_specialists": [],
+      "expected_keywords": ["password", "refund", "deletion"],
+      "seed_corpus": [
+        {
+          "doc_id": "support-kb",
+          "filename": "support-kb.md",
+          "pages": [
+            "Password reset links expire after fifteen minutes and can be reissued from the login page.",
+            "Refund requests are processed within five business days; refund processing returns funds to the original payment method.",
+            "The mascot costume is stored in the second floor supply closet near the printers.",
+            "Account deletion permanently removes user data after a thirty day grace period.",
+            "Birthday cakes are ordered by the office manager on the last Friday of the month.",
+            "Visitor parking passes are available at the front desk during weekday mornings."
+          ]
+        }
+      ],
+      "gold_chunk_ids": ["support-kb#0", "support-kb#1", "support-kb#3"],
+      "retrieval_query": "password reset expiry refund processing account deletion data grace period"
+    }
+  ]
+}

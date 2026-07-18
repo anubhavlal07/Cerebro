@@ -1,10 +1,24 @@
+# Keep the build context small and free of local/dev/secret artifacts.
+.git/
 .venv/
 __pycache__/
+*.py[cod]
 .mypy_cache/
 .ruff_cache/
 .pytest_cache/
+
+# Local state / secrets (never bake into the image)
+.env
+.env.*
+!.env.example
 *.sqlite
 *.sqlite-*
-.env
-docs/graph.png
+cerebro_uploads/
+
+# Dev-only assets not needed at runtime
 tests/
+docs/graph.png
+
+# Docker meta
+Dockerfile
+.dockerignore

@@ -1,10 +1,4 @@
-"""Helpers for emitting domain events on LangGraph's ``custom`` stream.
-
-Nodes call :func:`emit` to push fine-grained events (a finding arrived, a report
-token was produced) to any streaming consumer. These surface via
-``astream(..., stream_mode="custom")`` and are mapped to SSE events by the API.
-Outside a streaming run (e.g. unit tests, plain ``ainvoke``) the call is a no-op.
-"""
+"""Helpers for emitting domain events on LangGraph's ``custom`` stream."""
 
 from __future__ import annotations
 
@@ -17,6 +11,6 @@ def emit(event_type: str, **data: Any) -> None:
     """Emit a custom stream event ``{"type": event_type, **data}`` if streaming."""
     try:
         writer = get_stream_writer()
-    except Exception:  # not inside a streaming run
+    except Exception:
         return
     writer({"type": event_type, **data})

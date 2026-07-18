@@ -1,15 +1,4 @@
-"""Command-line driver for a full Cerebro research loop.
-
-Runs the graph end-to-end, pausing at each HITL gate to read a decision from stdin
-(or auto-approving with ``--auto``). This is Milestone A's runnable surface: it proves
-the graph, checkpointer, interrupts, fan-out, critic loop and resume all work without
-any web layer.
-
-Usage::
-
-    uv run cerebro "Is intermittent fasting actually good for you?"
-    uv run cerebro --auto "..."      # auto-approve every gate (non-interactive)
-"""
+"""Command-line driver for a full Cerebro research loop."""
 
 from __future__ import annotations
 
@@ -41,7 +30,7 @@ def _c(text: str, color: str) -> str:
     return f"{color}{text}{_RESET}" if sys.stdout.isatty() else text
 
 
-with contextlib.suppress(Exception):  # keep output robust on Windows consoles (cp1252)
+with contextlib.suppress(Exception):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
 
 
@@ -69,11 +58,10 @@ async def _prompt_decision(payload: dict[str, Any], auto: bool) -> dict[str, Any
         action = {"a": "approve", "e": "edit", "r": "reject", "": "approve"}.get(raw, raw or "approve")
 
     decision: dict[str, Any] = {"action": action}
-    # Demonstrate that an edit actually mutates the resumed state.
     if action == "edit" and kind == "plan":
         plan = list(payload.get("plan", []))
         if len(plan) > 1:
-            plan = plan[:-1]  # drop the last sub-question
+            plan = plan[:-1]
         decision["plan"] = plan
     elif action == "edit" and kind == "draft":
         decision["draft"] = payload.get("draft", "") + "\n\n_(edited by researcher)_"
@@ -97,7 +85,6 @@ async def _run(question: str, auto: bool) -> None:
         while True:
             interrupt_payload: dict[str, Any] | None = None
             streaming_report = False
-            # subgraphs=True + list stream_mode yields (namespace, mode, data) triples.
             events: AsyncIterator[Any] = graph.astream(
                 next_input, config, stream_mode=["updates", "custom"], subgraphs=True
             )

@@ -1,15 +1,4 @@
-"""Typed application configuration.
-
-All configuration flows through a single :class:`Settings` instance built from the
-environment (and an optional ``.env`` file). Import the module-level ``settings``
-singleton everywhere; never call ``os.getenv`` directly.
-
-Design goals:
-* **Provider-agnostic.** The graph asks for a model *by role* (see :mod:`cerebro.models`).
-  Which concrete provider answers is decided here, from whichever API keys are present.
-* **Runs with zero keys.** When no provider/search key is configured the app degrades
-  to a deterministic offline mock, so the whole research loop still runs for a demo.
-"""
+"""Typed application configuration."""
 
 from __future__ import annotations
 
@@ -24,6 +13,11 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 Provider = Literal["google", "anthropic", "mock"]
 ProviderChoice = Literal["auto", "google", "anthropic", "mock"]
 ModelRole = Literal["planner", "lead", "specialist", "synthesizer", "critic"]
+
+EmbeddingProviderChoice = Literal["auto", "google", "mock"]
+EmbeddingProvider = Literal["google", "mock"]
+VectorStoreChoice = Literal["auto", "pgvector", "memory"]
+CorpusBackend = Literal["pgvector", "memory"]
 
 
 class Environment(StrEnum):
@@ -46,47 +40,64 @@ class Settings(BaseSettings):
 
     environment: Environment = Environment.LOCAL
 
-    # --- Provider credentials (all optional; presence drives provider selection) ---
     google_api_key: str | None = Field(default=None, alias="GOOGLE_API_KEY")
     anthropic_api_key: str | None = Field(default=None, alias="ANTHROPIC_API_KEY")
     tavily_api_key: str | None = Field(default=None, alias="TAVILY_API_KEY")
 
-    # --- Provider selection ---
-    # PROVIDER=auto (default) picks a provider by which key is set; "mock" forces the
-    # offline deterministic model even when keys are present; "google"/"anthropic" pin one.
     provider_override: ProviderChoice = Field(default="auto", alias="PROVIDER")
-    # Order tried in "auto" mode.
     provider_priority: list[Provider] = Field(default=["google", "anthropic"])
 
-    # --- Per-role model ids. A stronger tier for planning/criticism, a faster tier
-    #     for the fan-out workers and drafting. Override any of them via env. ---
     google_model_strong: str = "gemini-2.5-pro"
     google_model_fast: str = "gemini-2.5-flash"
     anthropic_model_strong: str = "claude-sonnet-5"
     anthropic_model_fast: str = "claude-haiku-4-5-20251001"
     model_temperature: float = 0.0
 
-    # --- Search tool ---
     search_max_results: int = 5
     academic_max_results: int = 4
     enable_academic_tool: bool = True
 
-    # --- Checkpointer ---
+    embedding_provider: EmbeddingProviderChoice = Field(default="auto", alias="EMBEDDING_PROVIDER")
+    embedding_model: str = "gemini-embedding-001"
+    embedding_dim: int = 768
+
+    enable_corpus_tool: bool = True
+    database_url: str | None = Field(default=None, alias="DATABASE_URL")
+    vector_store: VectorStoreChoice = "auto"
+    retrieval_top_k: int = 6
+    rerank_enabled: bool = False
+
+    hnsw_m: int = 16
+    hnsw_ef_construction: int = 64
+    hnsw_ef_search: int = 40
+
+    chunk_size_tokens: int = 512
+    chunk_overlap_tokens: int = 64
+
+    upload_dir: str = "cerebro_uploads"
+    upload_max_bytes: int = 25_000_000
+    upload_max_files: int = 50
+    upload_allowed_mime: list[str] = Field(
+        default=[
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "text/plain",
+            "text/markdown",
+        ]
+    )
+
     checkpointer: Literal["sqlite", "postgres", "memory"] = "sqlite"
     sqlite_path: str = "cerebro_checkpoints.sqlite"
     postgres_dsn: str | None = Field(default=None, alias="POSTGRES_DSN")
 
-    # --- Graph behaviour ---
-    max_revisions: int = 2  # critic loop bound (no infinite revision cycles)
+    max_revisions: int = 2
 
-    # --- API ---
     cors_origins: list[str] = Field(default=["http://localhost:3000", "http://127.0.0.1:3000"])
     api_host: str = "127.0.0.1"
     api_port: int = 8000
 
-    # --- Observability (LangSmith tracing is opt-in via these standard vars) ---
     langsmith_tracing: bool = Field(default=False, alias="LANGCHAIN_TRACING_V2")
-    log_json: bool = False  # human-readable logs locally, JSON in prod (see is_production)
+    log_json: bool = False
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -111,13 +122,7 @@ class Settings(BaseSettings):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def active_provider(self) -> Provider:
-        """The resolved LLM provider.
-
-        Honors the ``PROVIDER`` override when it isn't ``"auto"``: ``"mock"`` forces the
-        offline model even with keys present; ``"google"``/``"anthropic"`` pin that
-        provider, falling back to the mock if its key is missing. ``"auto"`` picks the
-        first provider whose key is set (see ``provider_priority``), else the mock.
-        """
+        """The resolved LLM provider."""
         override = self.provider_override
         if override == "mock":
             return "mock"
@@ -125,7 +130,6 @@ class Settings(BaseSettings):
             return "google" if self.has_google else "mock"
         if override == "anthropic":
             return "anthropic" if self.has_anthropic else "mock"
-        # auto: detect by key presence
         for provider in self.provider_priority:
             if provider == "google" and self.has_google:
                 return "google"
@@ -138,6 +142,25 @@ class Settings(BaseSettings):
     def degraded_mode(self) -> bool:
         """True when running with no LLM provider key (offline demo mode)."""
         return self.active_provider == "mock"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def active_embedding_provider(self) -> EmbeddingProvider:
+        """The resolved embedding provider."""
+        override = self.embedding_provider
+        if override == "mock":
+            return "mock"
+        if override == "google":
+            return "google" if self.has_google else "mock"
+        return "google" if self.has_google else "mock"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def corpus_backend(self) -> CorpusBackend:
+        """The resolved vector-store backend."""
+        if self.database_url and self.vector_store != "memory":
+            return "pgvector"
+        return "memory"
 
 
 @lru_cache(maxsize=1)

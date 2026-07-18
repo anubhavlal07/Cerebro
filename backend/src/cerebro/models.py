@@ -1,14 +1,4 @@
-"""Provider-agnostic chat models.
-
-The graph asks for a model *by role* (``planner``/``critic`` get a stronger tier;
-``lead``/``specialist``/``synthesizer`` get a faster one). Which concrete provider
-answers is decided from the configured API keys (see :mod:`cerebro.config`).
-
-When no provider key is set the factory returns :class:`FakeStreamingChatModel`, a
-deterministic model that still *streams* token-by-token — so the report streaming in
-the UI is real even in offline demo mode. Structured-output calls never touch the
-fake model: the reasoning layer branches on ``settings.degraded_mode`` first.
-"""
+"""Provider-agnostic chat models."""
 
 from __future__ import annotations
 
@@ -30,12 +20,7 @@ _STRONG_ROLES: frozenset[ModelRole] = frozenset({"planner", "critic"})
 
 
 class FakeStreamingChatModel(BaseChatModel):
-    """A deterministic chat model that streams a preset ``text`` word-by-word.
-
-    Used only in offline demo mode. It ignores the prompt and emits ``text`` so the
-    synthesizer can compute a grounded report locally and still stream it through the
-    normal LangGraph token channel.
-    """
+    """A deterministic chat model that streams a preset ``text`` word-by-word."""
 
     text: str = ""
 
@@ -44,7 +29,6 @@ class FakeStreamingChatModel(BaseChatModel):
         return "cerebro-fake-streaming"
 
     def _tokens(self) -> list[str]:
-        # Whitespace-preserving word tokens, so re-joining reproduces ``text`` exactly.
         return re.findall(r"\S+\s*|\s+", self.text) or [self.text]
 
     def _generate(
@@ -90,22 +74,33 @@ def _model_id(provider: Provider, role: ModelRole) -> str:
     return settings.anthropic_model_strong if strong else settings.anthropic_model_fast
 
 
+def _reference_model_id(role: ModelRole) -> str:
+    """The model id a mock run would map to, for representative cost estimates."""
+    for provider in settings.provider_priority:
+        if provider in ("google", "anthropic"):
+            return _model_id(provider, role)
+    return _model_id("google", role)
+
+
+def _observability_metadata(role: ModelRole, model_id: str, *, estimated: bool) -> dict[str, object]:
+    """Tag a model so the metrics callback can attribute usage to a role/model."""
+    return {"cerebro_role": role, "cerebro_model_id": model_id, "cerebro_estimated": estimated}
+
+
 def get_model(role: ModelRole, *, text: str = "") -> BaseChatModel:
-    """Return a chat model for ``role`` from the active provider.
-
-    Args:
-        role: The graph role requesting a model; selects the tier.
-        text: Only used in degraded mode — the deterministic text the fake model
-            should stream (e.g. a locally-computed report).
-
-    Returns:
-        A provider chat model, or a :class:`FakeStreamingChatModel` when no key is set.
-    """
+    """Return a chat model for ``role`` from the active provider."""
     provider = settings.active_provider
+    role_tag = f"cerebro_role:{role}"
     if provider == "mock":
-        return FakeStreamingChatModel(text=text)
+        model_id = _reference_model_id(role)
+        return FakeStreamingChatModel(
+            text=text,
+            metadata=_observability_metadata(role, model_id, estimated=True),
+            tags=[role_tag],
+        )
 
     model_id = _model_id(provider, role)
+    metadata = _observability_metadata(role, model_id, estimated=False)
     if provider == "google":
         from langchain_google_genai import ChatGoogleGenerativeAI
 
@@ -113,8 +108,9 @@ def get_model(role: ModelRole, *, text: str = "") -> BaseChatModel:
             model=model_id,
             temperature=settings.model_temperature,
             google_api_key=settings.google_api_key,
+            metadata=metadata,
+            tags=[role_tag],
         )
-    # anthropic
     from langchain_anthropic import ChatAnthropic
 
     return ChatAnthropic(
@@ -123,14 +119,12 @@ def get_model(role: ModelRole, *, text: str = "") -> BaseChatModel:
         api_key=settings.anthropic_api_key,
         timeout=None,
         stop=None,
+        metadata=metadata,
+        tags=[role_tag],
     )
 
 
 async def structured_invoke(role: ModelRole, schema: type, messages: Sequence[BaseMessage]) -> Any:
-    """Invoke ``role``'s model with structured output bound to ``schema``.
-
-    Never call this in degraded mode — the reasoning layer must branch on
-    ``settings.degraded_mode`` and produce a deterministic result instead.
-    """
+    """Invoke ``role``'s model with structured output bound to ``schema``."""
     model = get_model(role)
     return await model.with_structured_output(schema).ainvoke(list(messages))

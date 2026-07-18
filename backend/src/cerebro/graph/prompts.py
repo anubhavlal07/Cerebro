@@ -9,6 +9,18 @@ For each, decide which specialist should answer it:
 - "academic" for theory, methods, empirical results, or anything best answered by papers.
 Return a concise rationale per sub-question. Prefer breadth of coverage over redundancy."""
 
+_PLANNER_CORPUS_CLAUSE = """
+A corpus of user-uploaded documents is available for this run. In addition to "web"
+and "academic", you MAY route document-grounded sub-questions to the "corpus" specialist,
+which retrieves passages from those uploaded documents. Prefer "corpus" when a question is
+best answered by the user's own material; keep using "web"/"academic" for outside context."""
+
+
+def planner_system(corpus_available: bool) -> str:
+    """Planner system prompt; only mentions the corpus specialist when a corpus exists."""
+    return PLANNER_SYSTEM + _PLANNER_CORPUS_CLAUSE if corpus_available else PLANNER_SYSTEM
+
+
 SPECIALIST_SYSTEM = """You are a research specialist. Given a sub-question and a set of
 retrieved sources, extract grounded findings. For each finding provide: the exact claim,
 a short supporting evidence snippet quoted/paraphrased from the source, the source

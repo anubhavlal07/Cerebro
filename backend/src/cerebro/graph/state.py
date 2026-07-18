@@ -1,23 +1,13 @@
-"""Typed state for the Cerebro research graph.
-
-The graph state is the single source of truth for orchestration. Channels that
-must *accumulate* across nodes or steps declare a reducer via ``Annotated``:
-
-* ``messages`` uses LangGraph's ``add_messages`` (append + de-dupe by id).
-* ``findings`` uses :func:`merge_findings` (append + de-dupe by source/claim,
-  keeping the higher-confidence copy).
-
-Everything else is a "last writer wins" channel, which is the LangGraph default.
-"""
+"""Typed state for the Cerebro research graph."""
 
 from __future__ import annotations
 
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Literal, NotRequired, TypedDict
 
 from langchain_core.messages import AnyMessage
 from langgraph.graph.message import add_messages
 
-Specialist = Literal["web", "academic"]
+Specialist = Literal["web", "academic", "corpus"]
 """Which specialist agent should answer a sub-question."""
 
 
@@ -35,11 +25,13 @@ class Finding(TypedDict):
 
     id: str
     sub_question_id: str
-    source: str  # URL, arXiv id, or source title
+    source: str
     title: str
     claim: str
-    evidence: str  # supporting snippet quoted from the source
-    confidence: float  # 0.0 - 1.0
+    evidence: str
+    confidence: float
+    source_type: NotRequired[Literal["web", "academic", "corpus"]]
+    locator: NotRequired[str | None]
 
 
 class UnsupportedClaim(TypedDict):
@@ -58,19 +50,7 @@ class Critique(TypedDict):
 
 
 def merge_findings(existing: list[Finding] | None, new: list[Finding] | None) -> list[Finding]:
-    """Reduce two finding lists into one, de-duplicated by ``(source, claim)``.
-
-    When the same claim is reported from the same source more than once, the copy
-    with the higher confidence wins. Order is stable: existing findings keep their
-    position, genuinely new findings are appended.
-
-    Args:
-        existing: Findings already in the channel (``None`` on first write).
-        new: Findings produced by the current node.
-
-    Returns:
-        The merged, de-duplicated list.
-    """
+    """Reduce two finding lists into one, de-duplicated by ``(source, claim)``."""
     merged: dict[tuple[str, str], Finding] = {}
     for finding in [*(existing or []), *(new or [])]:
         key = (finding["source"], finding["claim"])
@@ -81,11 +61,7 @@ def merge_findings(existing: list[Finding] | None, new: list[Finding] | None) ->
 
 
 class ResearchState(TypedDict, total=False):
-    """Top-level state for a Cerebro research session.
-
-    ``total=False`` because nodes contribute partial updates; LangGraph merges each
-    node's returned dict into the channels it touches.
-    """
+    """Top-level state for a Cerebro research session."""
 
     research_question: str
     plan: list[SubQuestion]
@@ -96,20 +72,16 @@ class ResearchState(TypedDict, total=False):
     revision_count: int
     human_decision: dict[str, object]
     messages: Annotated[list[AnyMessage], add_messages]
+    document_ids: NotRequired[list[str]]
 
 
 class TeamState(TypedDict, total=False):
-    """State for the hierarchical ``research_team`` subgraph.
-
-    It shares ``research_question``, ``plan`` and ``findings`` with the parent
-    (LangGraph maps overlapping channels when the compiled subgraph is added as a
-    node), so the lead's fan-out results flow straight back up into the parent
-    ``findings`` channel via the same reducer.
-    """
+    """State for the hierarchical ``research_team`` subgraph."""
 
     research_question: str
     plan: list[SubQuestion]
     findings: Annotated[list[Finding], merge_findings]
+    document_ids: NotRequired[list[str]]
 
 
 class SpecialistTask(TypedDict):
@@ -117,3 +89,4 @@ class SpecialistTask(TypedDict):
 
     research_question: str
     sub_question: SubQuestion
+    document_ids: NotRequired[list[str]]

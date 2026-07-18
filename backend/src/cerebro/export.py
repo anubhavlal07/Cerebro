@@ -1,12 +1,4 @@
-"""Render a research report (markdown) to Word (.docx) or PDF bytes.
-
-The synthesizer produces the report as markdown. A small line-based block parser
-feeds two renderers so both formats stay in sync:
-
-* Word via ``python-docx`` (full unicode).
-* PDF via ``fpdf2`` (pure-Python, no system deps; text is normalised to latin-1
-  since we use the built-in core fonts).
-"""
+"""Render a research report (markdown) to Word (.docx) or PDF bytes."""
 
 from __future__ import annotations
 
@@ -23,8 +15,8 @@ _BULLET_RE = re.compile(r"^\s*[-*]\s+")
 _RULE_RE = re.compile(r"^\s*([-*_])\1{2,}\s*$")
 
 _LATIN1_MAP = {
-    "—": "-",  # em dash
-    "–": "-",  # en dash
+    "—": "-",
+    "–": "-",
     "‘": "'",
     "’": "'",
     "“": '"',
@@ -38,7 +30,7 @@ _LATIN1_MAP = {
 
 @dataclass(frozen=True, slots=True)
 class Block:
-    kind: str  # h1 | h2 | h3 | bullet | para | rule
+    kind: str
     text: str
 
 
@@ -66,9 +58,6 @@ def _latin1(text: str) -> str:
     for src, dst in _LATIN1_MAP.items():
         text = text.replace(src, dst)
     return text.encode("latin-1", "replace").decode("latin-1")
-
-
-# --- Word ----------------------------------------------------------------------
 
 
 def _add_runs(paragraph: object, text: str) -> None:
@@ -100,9 +89,6 @@ def to_docx(title: str, markdown: str) -> bytes:
     doc.core_properties.title = title
     doc.save(buffer)
     return buffer.getvalue()
-
-
-# --- PDF ------------------------------------------------------------------------
 
 
 def to_pdf(title: str, markdown: str) -> bytes:

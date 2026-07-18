@@ -1,10 +1,4 @@
-"""Checkpointer factory.
-
-The checkpointer gives the graph persistence, which is what makes ``interrupt``/
-resume, checkpoint history, and time-travel/fork work. SQLite is the local default;
-Postgres is a drop-in for production; in-memory is handy for tests. All three are
-yielded from one async context manager so callers don't care which is active.
-"""
+"""Checkpointer factory."""
 
 from __future__ import annotations
 

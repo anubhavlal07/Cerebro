@@ -1,1 +1,1817 @@
-{"openapi":"3.1.0","info":{"title":"Cerebro","summary":"A hierarchical, human-in-the-loop deep-research agent built on LangGraph.","version":"0.1.0"},"paths":{"/threads":{"post":{"tags":["threads"],"summary":"Create Thread","description":"Create a new research session and return its ``thread_id``.","operationId":"create_thread_threads_post","responses":{"201":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/CreateThreadResponse"}}}}}}},"/threads/{thread_id}/state":{"get":{"tags":["threads"],"summary":"Get State","description":"Return the current graph state for a thread.","operationId":"get_state_threads__thread_id__state_get","parameters":[{"name":"thread_id","in":"path","required":true,"schema":{"type":"string","title":"Thread Id"}}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/StateResponse"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/threads/{thread_id}/history":{"get":{"tags":["threads"],"summary":"Get History","description":"Return the checkpoint history (newest first) for the time-travel timeline.","operationId":"get_history_threads__thread_id__history_get","parameters":[{"name":"thread_id","in":"path","required":true,"schema":{"type":"string","title":"Thread Id"}}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HistoryResponse"}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/threads/{thread_id}/report.docx":{"get":{"tags":["threads","export"],"summary":"Download Docx","description":"Download the current report as a Word document.","operationId":"download_docx_threads__thread_id__report_docx_get","parameters":[{"name":"thread_id","in":"path","required":true,"schema":{"type":"string","title":"Thread Id"}}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/threads/{thread_id}/report.pdf":{"get":{"tags":["threads","export"],"summary":"Download Pdf","description":"Download the current report as a PDF.","operationId":"download_pdf_threads__thread_id__report_pdf_get","parameters":[{"name":"thread_id","in":"path","required":true,"schema":{"type":"string","title":"Thread Id"}}],"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/threads/{thread_id}/fork":{"post":{"tags":["threads"],"summary":"Fork","description":"Branch from a past checkpoint: apply state edits, then stream the continuation.","operationId":"fork_threads__thread_id__fork_post","parameters":[{"name":"thread_id","in":"path","required":true,"schema":{"type":"string","title":"Thread Id"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ForkRequest"}}}},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/threads/{thread_id}/runs":{"post":{"tags":["runs"],"summary":"Start Run","description":"Start (or restart) a research run for ``thread_id`` and stream its events.","operationId":"start_run_threads__thread_id__runs_post","parameters":[{"name":"thread_id","in":"path","required":true,"schema":{"type":"string","title":"Thread Id"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/RunRequest"}}}},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/threads/{thread_id}/resume":{"post":{"tags":["runs"],"summary":"Resume Run","description":"Resume an interrupted run with a human decision (and any edited state).","operationId":"resume_run_threads__thread_id__resume_post","parameters":[{"name":"thread_id","in":"path","required":true,"schema":{"type":"string","title":"Thread Id"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ResumeRequest"}}}},"responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{}}}},"422":{"description":"Validation Error","content":{"application/json":{"schema":{"$ref":"#/components/schemas/HTTPValidationError"}}}}}}},"/health":{"get":{"tags":["meta"],"summary":"Health","operationId":"health_health_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"additionalProperties":true,"type":"object","title":"Response Health Health Get"}}}}}}},"/meta/event-schema":{"get":{"tags":["meta"],"summary":"Event Schema","description":"Schema anchor: surfaces every SSE event type in OpenAPI for TS codegen.","operationId":"event_schema_meta_event_schema_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"items":{"oneOf":[{"$ref":"#/components/schemas/RunStartedEvent"},{"$ref":"#/components/schemas/NodeEvent"},{"$ref":"#/components/schemas/NodeStatusEvent"},{"$ref":"#/components/schemas/FindingEvent"},{"$ref":"#/components/schemas/TokenEvent"},{"$ref":"#/components/schemas/CritiqueEvent"},{"$ref":"#/components/schemas/InterruptEvent"},{"$ref":"#/components/schemas/StateEvent"},{"$ref":"#/components/schemas/DoneEvent"},{"$ref":"#/components/schemas/ErrorEvent"}],"discriminator":{"propertyName":"type","mapping":{"run_started":"#/components/schemas/RunStartedEvent","node":"#/components/schemas/NodeEvent","node_status":"#/components/schemas/NodeStatusEvent","finding":"#/components/schemas/FindingEvent","token":"#/components/schemas/TokenEvent","critique":"#/components/schemas/CritiqueEvent","interrupt":"#/components/schemas/InterruptEvent","state":"#/components/schemas/StateEvent","done":"#/components/schemas/DoneEvent","error":"#/components/schemas/ErrorEvent"}}},"type":"array","title":"Response Event Schema Meta Event Schema Get"}}}}}}},"/meta/graph":{"get":{"tags":["meta"],"summary":"Graph Topology","description":"The compiled graph's real node/edge topology, for the live graph view.","operationId":"graph_topology_meta_graph_get","responses":{"200":{"description":"Successful Response","content":{"application/json":{"schema":{"$ref":"#/components/schemas/GraphTopology"}}}}}}}},"components":{"schemas":{"CheckpointInfo":{"properties":{"checkpoint_id":{"type":"string","title":"Checkpoint Id"},"created_at":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Created At"},"next":{"items":{"type":"string"},"type":"array","title":"Next"},"awaiting_input":{"type":"boolean","title":"Awaiting Input","default":false},"source":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Source"},"values":{"$ref":"#/components/schemas/StateValues"}},"type":"object","required":["checkpoint_id"],"title":"CheckpointInfo"},"CreateThreadResponse":{"properties":{"thread_id":{"type":"string","title":"Thread Id"}},"type":"object","required":["thread_id"],"title":"CreateThreadResponse"},"CritiqueEvent":{"properties":{"type":{"type":"string","const":"critique","title":"Type","default":"critique"},"critique":{"$ref":"#/components/schemas/CritiqueModel"}},"type":"object","required":["critique"],"title":"CritiqueEvent"},"CritiqueModel":{"properties":{"verdict":{"type":"string","enum":["pass","revise"],"title":"Verdict"},"unsupported_claims":{"items":{"$ref":"#/components/schemas/UnsupportedClaimModel"},"type":"array","title":"Unsupported Claims"},"notes":{"type":"string","title":"Notes","default":""}},"type":"object","required":["verdict"],"title":"CritiqueModel"},"DoneEvent":{"properties":{"type":{"type":"string","const":"done","title":"Type","default":"done"},"thread_id":{"type":"string","title":"Thread Id"},"checkpoint_id":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Checkpoint Id"}},"type":"object","required":["thread_id"],"title":"DoneEvent"},"ErrorEvent":{"properties":{"type":{"type":"string","const":"error","title":"Type","default":"error"},"message":{"type":"string","title":"Message"}},"type":"object","required":["message"],"title":"ErrorEvent"},"FindingEvent":{"properties":{"type":{"type":"string","const":"finding","title":"Type","default":"finding"},"finding":{"$ref":"#/components/schemas/FindingModel"}},"type":"object","required":["finding"],"title":"FindingEvent"},"FindingModel":{"properties":{"id":{"type":"string","title":"Id"},"sub_question_id":{"type":"string","title":"Sub Question Id"},"source":{"type":"string","title":"Source"},"title":{"type":"string","title":"Title"},"claim":{"type":"string","title":"Claim"},"evidence":{"type":"string","title":"Evidence"},"confidence":{"type":"number","title":"Confidence"}},"type":"object","required":["id","sub_question_id","source","title","claim","evidence","confidence"],"title":"FindingModel"},"ForkRequest":{"properties":{"checkpoint_id":{"type":"string","title":"Checkpoint Id"},"values":{"additionalProperties":true,"type":"object","title":"Values","description":"State edits to apply at the checkpoint."},"as_node":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"As Node","description":"Attribute the edit to this node (for correct routing)."},"decision":{"anyOf":[{"$ref":"#/components/schemas/ResumeRequest"},{"type":"null"}],"description":"If the fork point awaits input, resume with this."}},"type":"object","required":["checkpoint_id"],"title":"ForkRequest","description":"Fork a new branch from a past checkpoint, optionally editing state first."},"GraphEdge":{"properties":{"source":{"type":"string","title":"Source"},"target":{"type":"string","title":"Target"},"conditional":{"type":"boolean","title":"Conditional","default":false},"label":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Label"}},"type":"object","required":["source","target"],"title":"GraphEdge"},"GraphNode":{"properties":{"id":{"type":"string","title":"Id"}},"type":"object","required":["id"],"title":"GraphNode"},"GraphTopology":{"properties":{"nodes":{"items":{"$ref":"#/components/schemas/GraphNode"},"type":"array","title":"Nodes"},"edges":{"items":{"$ref":"#/components/schemas/GraphEdge"},"type":"array","title":"Edges"}},"type":"object","title":"GraphTopology"},"HTTPValidationError":{"properties":{"detail":{"items":{"$ref":"#/components/schemas/ValidationError"},"type":"array","title":"Detail"}},"type":"object","title":"HTTPValidationError"},"HistoryResponse":{"properties":{"thread_id":{"type":"string","title":"Thread Id"},"checkpoints":{"items":{"$ref":"#/components/schemas/CheckpointInfo"},"type":"array","title":"Checkpoints"}},"type":"object","required":["thread_id"],"title":"HistoryResponse"},"InterruptEvent":{"properties":{"type":{"type":"string","const":"interrupt","title":"Type","default":"interrupt"},"kind":{"type":"string","enum":["plan","draft","final"],"title":"Kind"},"node":{"type":"string","title":"Node"},"payload":{"additionalProperties":true,"type":"object","title":"Payload"},"options":{"items":{"type":"string"},"type":"array","title":"Options"}},"type":"object","required":["kind","node","payload"],"title":"InterruptEvent","description":"The run paused at a HITL gate awaiting a decision."},"InterruptInfo":{"properties":{"id":{"type":"string","title":"Id"},"kind":{"type":"string","title":"Kind"},"value":{"additionalProperties":true,"type":"object","title":"Value"}},"type":"object","required":["id","kind","value"],"title":"InterruptInfo"},"MessageModel":{"properties":{"role":{"type":"string","title":"Role"},"content":{"type":"string","title":"Content"}},"type":"object","required":["role","content"],"title":"MessageModel"},"NodeEvent":{"properties":{"type":{"type":"string","const":"node","title":"Type","default":"node"},"node":{"type":"string","title":"Node"},"namespace":{"items":{"type":"string"},"type":"array","title":"Namespace"}},"type":"object","required":["node"],"title":"NodeEvent","description":"A node finished a step (its state delta was committed)."},"NodeStatusEvent":{"properties":{"type":{"type":"string","const":"node_status","title":"Type","default":"node_status"},"node":{"type":"string","title":"Node"},"message":{"type":"string","title":"Message"}},"type":"object","required":["node","message"],"title":"NodeStatusEvent","description":"A node reported progress while running (narration for the graph view)."},"ResumeRequest":{"properties":{"action":{"type":"string","enum":["approve","edit","reject","request_changes"],"title":"Action"},"plan":{"anyOf":[{"items":{"$ref":"#/components/schemas/SubQuestionModel"},"type":"array"},{"type":"null"}],"title":"Plan"},"draft":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Draft"},"note":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Note"}},"type":"object","required":["action"],"title":"ResumeRequest","description":"A human decision that resumes an interrupted run.\n\n``plan``/``draft`` carry the *edited* state for edit-and-approve; they are folded\nback into the graph via ``Command(resume=...)``."},"RunRequest":{"properties":{"question":{"type":"string","minLength":1,"title":"Question","description":"The research question to investigate."}},"type":"object","required":["question"],"title":"RunRequest"},"RunStartedEvent":{"properties":{"type":{"type":"string","const":"run_started","title":"Type","default":"run_started"},"thread_id":{"type":"string","title":"Thread Id"}},"type":"object","required":["thread_id"],"title":"RunStartedEvent"},"StateEvent":{"properties":{"type":{"type":"string","const":"state","title":"Type","default":"state"},"state":{"$ref":"#/components/schemas/StateResponse"}},"type":"object","required":["state"],"title":"StateEvent"},"StateResponse":{"properties":{"thread_id":{"type":"string","title":"Thread Id"},"checkpoint_id":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Checkpoint Id"},"next":{"items":{"type":"string"},"type":"array","title":"Next"},"interrupts":{"items":{"$ref":"#/components/schemas/InterruptInfo"},"type":"array","title":"Interrupts"},"values":{"$ref":"#/components/schemas/StateValues"}},"type":"object","required":["thread_id"],"title":"StateResponse"},"StateValues":{"properties":{"research_question":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Research Question"},"plan":{"items":{"$ref":"#/components/schemas/SubQuestionModel"},"type":"array","title":"Plan"},"plan_approved":{"anyOf":[{"type":"boolean"},{"type":"null"}],"title":"Plan Approved"},"findings":{"items":{"$ref":"#/components/schemas/FindingModel"},"type":"array","title":"Findings"},"draft_report":{"anyOf":[{"type":"string"},{"type":"null"}],"title":"Draft Report"},"critique":{"anyOf":[{"$ref":"#/components/schemas/CritiqueModel"},{"type":"null"}]},"revision_count":{"type":"integer","title":"Revision Count","default":0},"human_decision":{"anyOf":[{"additionalProperties":true,"type":"object"},{"type":"null"}],"title":"Human Decision"},"messages":{"items":{"$ref":"#/components/schemas/MessageModel"},"type":"array","title":"Messages"}},"type":"object","title":"StateValues","description":"A JSON-safe projection of the graph's ``ResearchState`` channels."},"SubQuestionModel":{"properties":{"id":{"type":"string","title":"Id"},"question":{"type":"string","title":"Question"},"rationale":{"type":"string","title":"Rationale"},"specialist":{"type":"string","enum":["web","academic"],"title":"Specialist"}},"type":"object","required":["id","question","rationale","specialist"],"title":"SubQuestionModel"},"TokenEvent":{"properties":{"type":{"type":"string","const":"token","title":"Type","default":"token"},"text":{"type":"string","title":"Text"}},"type":"object","required":["text"],"title":"TokenEvent"},"UnsupportedClaimModel":{"properties":{"claim":{"type":"string","title":"Claim"},"reason":{"type":"string","title":"Reason"}},"type":"object","required":["claim","reason"],"title":"UnsupportedClaimModel"},"ValidationError":{"properties":{"loc":{"items":{"anyOf":[{"type":"string"},{"type":"integer"}]},"type":"array","title":"Location"},"msg":{"type":"string","title":"Message"},"type":{"type":"string","title":"Error Type"},"input":{"title":"Input"},"ctx":{"type":"object","title":"Context"}},"type":"object","required":["loc","msg","type"],"title":"ValidationError"}}}}
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Cerebro",
+    "summary": "A hierarchical, human-in-the-loop deep-research agent built on LangGraph.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/threads": {
+      "post": {
+        "tags": [
+          "threads"
+        ],
+        "summary": "Create Thread",
+        "description": "Create a new research session and return its ``thread_id``.",
+        "operationId": "create_thread_threads_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateThreadResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/threads/{thread_id}/state": {
+      "get": {
+        "tags": [
+          "threads"
+        ],
+        "summary": "Get State",
+        "description": "Return the current graph state for a thread.",
+        "operationId": "get_state_threads__thread_id__state_get",
+        "parameters": [
+          {
+            "name": "thread_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Thread Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/threads/{thread_id}/history": {
+      "get": {
+        "tags": [
+          "threads"
+        ],
+        "summary": "Get History",
+        "description": "Return the checkpoint history (newest first) for the time-travel timeline.",
+        "operationId": "get_history_threads__thread_id__history_get",
+        "parameters": [
+          {
+            "name": "thread_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Thread Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/threads/{thread_id}/report.docx": {
+      "get": {
+        "tags": [
+          "threads",
+          "export"
+        ],
+        "summary": "Download Docx",
+        "description": "Download the current report as a Word document.",
+        "operationId": "download_docx_threads__thread_id__report_docx_get",
+        "parameters": [
+          {
+            "name": "thread_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Thread Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/threads/{thread_id}/report.pdf": {
+      "get": {
+        "tags": [
+          "threads",
+          "export"
+        ],
+        "summary": "Download Pdf",
+        "description": "Download the current report as a PDF.",
+        "operationId": "download_pdf_threads__thread_id__report_pdf_get",
+        "parameters": [
+          {
+            "name": "thread_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Thread Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/threads/{thread_id}/fork": {
+      "post": {
+        "tags": [
+          "threads"
+        ],
+        "summary": "Fork",
+        "description": "Branch from a past checkpoint: apply state edits, then stream the continuation.",
+        "operationId": "fork_threads__thread_id__fork_post",
+        "parameters": [
+          {
+            "name": "thread_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Thread Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/threads/{thread_id}/runs": {
+      "post": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Start Run",
+        "description": "Start (or restart) a research run for ``thread_id`` and stream its events.",
+        "operationId": "start_run_threads__thread_id__runs_post",
+        "parameters": [
+          {
+            "name": "thread_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Thread Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/threads/{thread_id}/resume": {
+      "post": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Resume Run",
+        "description": "Resume an interrupted run with a human decision (and any edited state).",
+        "operationId": "resume_run_threads__thread_id__resume_post",
+        "parameters": [
+          {
+            "name": "thread_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Thread Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "List Documents",
+        "description": "List all documents (newest first) with their current ingestion status.",
+        "operationId": "list_documents_documents_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Upload Documents",
+        "description": "Accept one or more files, store + register them, and enqueue async ingestion.",
+        "operationId": "upload_documents_documents_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_documents_documents_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get Document",
+        "description": "Return one document, or 404 if it is unknown.",
+        "operationId": "get_document_documents__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Delete Document",
+        "description": "Delete a document (its chunks cascade) and best-effort remove its stored bytes.",
+        "operationId": "delete_document_documents__document_id__delete",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/reingest": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Reingest Document",
+        "description": "Reset a document to ``pending`` (dropping prior chunks/error) and re-enqueue it.",
+        "operationId": "reingest_document_documents__document_id__reingest_post",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meta/event-schema": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Event Schema",
+        "description": "Schema anchor: surfaces every SSE event type in OpenAPI for TS codegen.",
+        "operationId": "event_schema_meta_event_schema_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/RunStartedEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/NodeEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/NodeStatusEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/FindingEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/TokenEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/CritiqueEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/InterruptEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/MetricsEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/StateEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/DocumentStatusEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/DoneEvent"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ErrorEvent"
+                      }
+                    ],
+                    "discriminator": {
+                      "propertyName": "type",
+                      "mapping": {
+                        "run_started": "#/components/schemas/RunStartedEvent",
+                        "node": "#/components/schemas/NodeEvent",
+                        "node_status": "#/components/schemas/NodeStatusEvent",
+                        "finding": "#/components/schemas/FindingEvent",
+                        "token": "#/components/schemas/TokenEvent",
+                        "critique": "#/components/schemas/CritiqueEvent",
+                        "interrupt": "#/components/schemas/InterruptEvent",
+                        "run_metrics": "#/components/schemas/MetricsEvent",
+                        "state": "#/components/schemas/StateEvent",
+                        "document_status": "#/components/schemas/DocumentStatusEvent",
+                        "done": "#/components/schemas/DoneEvent",
+                        "error": "#/components/schemas/ErrorEvent"
+                      }
+                    }
+                  },
+                  "type": "array",
+                  "title": "Response Event Schema Meta Event Schema Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/meta/graph": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Graph Topology",
+        "description": "The compiled graph's real node/edge topology, for the live graph view.",
+        "operationId": "graph_topology_meta_graph_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GraphTopology"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_upload_documents_documents_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "type": "string",
+              "contentMediaType": "application/octet-stream"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "Body_upload_documents_documents_post"
+      },
+      "CheckpointInfo": {
+        "properties": {
+          "checkpoint_id": {
+            "type": "string",
+            "title": "Checkpoint Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "next": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Next"
+          },
+          "awaiting_input": {
+            "type": "boolean",
+            "title": "Awaiting Input",
+            "default": false
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "values": {
+            "$ref": "#/components/schemas/StateValues"
+          }
+        },
+        "type": "object",
+        "required": [
+          "checkpoint_id"
+        ],
+        "title": "CheckpointInfo"
+      },
+      "CreateThreadResponse": {
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "title": "Thread Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thread_id"
+        ],
+        "title": "CreateThreadResponse"
+      },
+      "CritiqueEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "critique",
+            "title": "Type",
+            "default": "critique"
+          },
+          "critique": {
+            "$ref": "#/components/schemas/CritiqueModel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "critique"
+        ],
+        "title": "CritiqueEvent"
+      },
+      "CritiqueModel": {
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "revise"
+            ],
+            "title": "Verdict"
+          },
+          "unsupported_claims": {
+            "items": {
+              "$ref": "#/components/schemas/UnsupportedClaimModel"
+            },
+            "type": "array",
+            "title": "Unsupported Claims"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "verdict"
+        ],
+        "title": "CritiqueModel"
+      },
+      "DocumentListResponse": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentModel"
+            },
+            "type": "array",
+            "title": "Documents"
+          }
+        },
+        "type": "object",
+        "title": "DocumentListResponse"
+      },
+      "DocumentModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "mime_type": {
+            "type": "string",
+            "title": "Mime Type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "title": "Size Bytes"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IngestionStatus"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "page_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Count"
+          },
+          "chunk_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chunk Count"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "filename",
+          "mime_type",
+          "size_bytes",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DocumentModel",
+        "description": "A single uploaded document and its ingestion state."
+      },
+      "DocumentStatusEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "document_status",
+            "title": "Type",
+            "default": "document_status"
+          },
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/IngestionStatus"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Progress"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "status"
+        ],
+        "title": "DocumentStatusEvent",
+        "description": "A document's ingestion pipeline advanced to a new stage."
+      },
+      "DoneEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "done",
+            "title": "Type",
+            "default": "done"
+          },
+          "thread_id": {
+            "type": "string",
+            "title": "Thread Id"
+          },
+          "checkpoint_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkpoint Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thread_id"
+        ],
+        "title": "DoneEvent"
+      },
+      "ErrorEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "error",
+            "title": "Type",
+            "default": "error"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "ErrorEvent"
+      },
+      "FindingEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "finding",
+            "title": "Type",
+            "default": "finding"
+          },
+          "finding": {
+            "$ref": "#/components/schemas/FindingModel"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finding"
+        ],
+        "title": "FindingEvent"
+      },
+      "FindingModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "sub_question_id": {
+            "type": "string",
+            "title": "Sub Question Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "evidence": {
+            "type": "string",
+            "title": "Evidence"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "source_type": {
+            "type": "string",
+            "enum": [
+              "web",
+              "academic",
+              "corpus"
+            ],
+            "title": "Source Type",
+            "default": "web"
+          },
+          "locator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locator"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "sub_question_id",
+          "source",
+          "title",
+          "claim",
+          "evidence",
+          "confidence"
+        ],
+        "title": "FindingModel"
+      },
+      "ForkRequest": {
+        "properties": {
+          "checkpoint_id": {
+            "type": "string",
+            "title": "Checkpoint Id"
+          },
+          "values": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Values",
+            "description": "State edits to apply at the checkpoint."
+          },
+          "as_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Node",
+            "description": "Attribute the edit to this node (for correct routing)."
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumeRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "If the fork point awaits input, resume with this."
+          }
+        },
+        "type": "object",
+        "required": [
+          "checkpoint_id"
+        ],
+        "title": "ForkRequest",
+        "description": "Fork a new branch from a past checkpoint, optionally editing state first."
+      },
+      "GraphEdge": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "conditional": {
+            "type": "boolean",
+            "title": "Conditional",
+            "default": false
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "target"
+        ],
+        "title": "GraphEdge"
+      },
+      "GraphNode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "GraphNode"
+      },
+      "GraphTopology": {
+        "properties": {
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/GraphNode"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/GraphEdge"
+            },
+            "type": "array",
+            "title": "Edges"
+          }
+        },
+        "type": "object",
+        "title": "GraphTopology"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HistoryResponse": {
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "title": "Thread Id"
+          },
+          "checkpoints": {
+            "items": {
+              "$ref": "#/components/schemas/CheckpointInfo"
+            },
+            "type": "array",
+            "title": "Checkpoints"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thread_id"
+        ],
+        "title": "HistoryResponse"
+      },
+      "IngestionStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "extracting",
+          "chunking",
+          "embedding",
+          "ready",
+          "failed"
+        ],
+        "title": "IngestionStatus",
+        "description": "Lifecycle of a document through the ingestion pipeline."
+      },
+      "InterruptEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "interrupt",
+            "title": "Type",
+            "default": "interrupt"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "plan",
+              "draft",
+              "final"
+            ],
+            "title": "Kind"
+          },
+          "node": {
+            "type": "string",
+            "title": "Node"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "node",
+          "payload"
+        ],
+        "title": "InterruptEvent",
+        "description": "The run paused at a HITL gate awaiting a decision."
+      },
+      "InterruptInfo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "value": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "value"
+        ],
+        "title": "InterruptInfo"
+      },
+      "MessageModel": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "MessageModel"
+      },
+      "MetricsEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "run_metrics",
+            "title": "Type",
+            "default": "run_metrics"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/RunMetrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metrics"
+        ],
+        "title": "MetricsEvent",
+        "description": "Per-run token usage, estimated cost, and latency.\n\nEmitted incrementally on node transitions (a live cost meter) and once more when\nthe run segment finishes or pauses. See :mod:`cerebro.observability`."
+      },
+      "NodeEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "node",
+            "title": "Type",
+            "default": "node"
+          },
+          "node": {
+            "type": "string",
+            "title": "Node"
+          },
+          "namespace": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Namespace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node"
+        ],
+        "title": "NodeEvent",
+        "description": "A node finished a step (its state delta was committed)."
+      },
+      "NodeStatusEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "node_status",
+            "title": "Type",
+            "default": "node_status"
+          },
+          "node": {
+            "type": "string",
+            "title": "Node"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node",
+          "message"
+        ],
+        "title": "NodeStatusEvent",
+        "description": "A node reported progress while running (narration for the graph view)."
+      },
+      "ResumeRequest": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "edit",
+              "reject",
+              "request_changes"
+            ],
+            "title": "Action"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SubQuestionModel"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "ResumeRequest",
+        "description": "A human decision that resumes an interrupted run.\n\n``plan``/``draft`` carry the *edited* state for edit-and-approve; they are folded\nback into the graph via ``Command(resume=...)``."
+      },
+      "RunMetrics": {
+        "properties": {
+          "tokens_in": {
+            "type": "integer",
+            "title": "Tokens In",
+            "default": 0
+          },
+          "tokens_out": {
+            "type": "integer",
+            "title": "Tokens Out",
+            "default": 0
+          },
+          "est_cost_usd": {
+            "type": "number",
+            "title": "Est Cost Usd",
+            "default": 0.0
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms",
+            "default": 0.0
+          },
+          "estimated": {
+            "type": "boolean",
+            "title": "Estimated",
+            "default": false
+          },
+          "per_node": {
+            "items": {
+              "$ref": "#/components/schemas/RunNodeMetrics"
+            },
+            "type": "array",
+            "title": "Per Node"
+          }
+        },
+        "type": "object",
+        "title": "RunMetrics",
+        "description": "Per-run token usage, estimated cost, and latency.\n\n``estimated`` is True whenever any figure was approximated rather than read from a\nprovider's ``usage_metadata`` \u2014 always the case in offline mock mode, so the UI can\nlabel the numbers \"estimated (mock)\". ``latency_ms`` is the run segment's total\nwall-clock; per-node ``latency_ms`` is the summed wall-clock of that node's LLM calls."
+      },
+      "RunNodeMetrics": {
+        "properties": {
+          "node": {
+            "type": "string",
+            "title": "Node"
+          },
+          "tokens_in": {
+            "type": "integer",
+            "title": "Tokens In",
+            "default": 0
+          },
+          "tokens_out": {
+            "type": "integer",
+            "title": "Tokens Out",
+            "default": 0
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "node"
+        ],
+        "title": "RunNodeMetrics",
+        "description": "Token/latency usage attributed to a single graph node within a run."
+      },
+      "RunRequest": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Question",
+            "description": "The research question to investigate."
+          },
+          "document_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Ids",
+            "description": "Optional run scope: restrict corpus retrieval to these uploaded documents."
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "RunRequest"
+      },
+      "RunStartedEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "run_started",
+            "title": "Type",
+            "default": "run_started"
+          },
+          "thread_id": {
+            "type": "string",
+            "title": "Thread Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thread_id"
+        ],
+        "title": "RunStartedEvent"
+      },
+      "StateEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "state",
+            "title": "Type",
+            "default": "state"
+          },
+          "state": {
+            "$ref": "#/components/schemas/StateResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "title": "StateEvent"
+      },
+      "StateResponse": {
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "title": "Thread Id"
+          },
+          "checkpoint_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkpoint Id"
+          },
+          "next": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Next"
+          },
+          "interrupts": {
+            "items": {
+              "$ref": "#/components/schemas/InterruptInfo"
+            },
+            "type": "array",
+            "title": "Interrupts"
+          },
+          "values": {
+            "$ref": "#/components/schemas/StateValues"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thread_id"
+        ],
+        "title": "StateResponse"
+      },
+      "StateValues": {
+        "properties": {
+          "research_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Research Question"
+          },
+          "plan": {
+            "items": {
+              "$ref": "#/components/schemas/SubQuestionModel"
+            },
+            "type": "array",
+            "title": "Plan"
+          },
+          "plan_approved": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Approved"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/FindingModel"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "draft_report": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Draft Report"
+          },
+          "critique": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CritiqueModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision_count": {
+            "type": "integer",
+            "title": "Revision Count",
+            "default": 0
+          },
+          "human_decision": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Human Decision"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageModel"
+            },
+            "type": "array",
+            "title": "Messages"
+          }
+        },
+        "type": "object",
+        "title": "StateValues",
+        "description": "A JSON-safe projection of the graph's ``ResearchState`` channels."
+      },
+      "SubQuestionModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "specialist": {
+            "type": "string",
+            "enum": [
+              "web",
+              "academic",
+              "corpus"
+            ],
+            "title": "Specialist"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "question",
+          "rationale",
+          "specialist"
+        ],
+        "title": "SubQuestionModel"
+      },
+      "TokenEvent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "token",
+            "title": "Type",
+            "default": "token"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "TokenEvent"
+      },
+      "UnsupportedClaimModel": {
+        "properties": {
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "claim",
+          "reason"
+        ],
+        "title": "UnsupportedClaimModel"
+      },
+      "UploadResponse": {
+        "properties": {
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentModel"
+            },
+            "type": "array",
+            "title": "Documents"
+          }
+        },
+        "type": "object",
+        "title": "UploadResponse",
+        "description": "Result of an upload request: the documents accepted for ingestion."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

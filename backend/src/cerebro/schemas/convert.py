@@ -35,13 +35,28 @@ def _message(msg: Any) -> MessageModel:
     return MessageModel(role="unknown", content=str(msg))
 
 
+def _finding(f: dict[str, Any]) -> FindingModel:
+    """Map a graph ``Finding`` dict to the wire model."""
+    return FindingModel(
+        id=f["id"],
+        sub_question_id=f["sub_question_id"],
+        source=f["source"],
+        title=f["title"],
+        claim=f["claim"],
+        evidence=f["evidence"],
+        confidence=f["confidence"],
+        source_type=f.get("source_type", "web"),
+        locator=f.get("locator"),
+    )
+
+
 def to_state_values(values: dict[str, Any]) -> StateValues:
     critique = values.get("critique")
     return StateValues(
         research_question=values.get("research_question"),
         plan=[SubQuestionModel(**p) for p in values.get("plan", [])],
         plan_approved=values.get("plan_approved"),
-        findings=[FindingModel(**f) for f in values.get("findings", [])],
+        findings=[_finding(f) for f in values.get("findings", [])],
         draft_report=values.get("draft_report"),
         critique=CritiqueModel(**critique) if critique else None,
         revision_count=values.get("revision_count", 0),

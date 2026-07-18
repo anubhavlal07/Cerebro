@@ -62,4 +62,4 @@ async def test_health_reports_degraded_mode() -> None:
     async with _client() as client:
         health = (await client.get("/health")).json()
         assert health["status"] == "ok"
-        assert health["degraded_mode"] is True  # the offline fixture removes all keys
+        assert health["degraded_mode"] is True
