@@ -2,7 +2,9 @@
 
 import clsx from "clsx";
 
+import { CorpusSourceBadge } from "@/components/documents/CorpusSourceBadge";
 import { Pill, type PillTone } from "@/components/ui/Pill";
+import { corpusLocator } from "@/lib/documents";
 import type { Finding } from "@/lib/sse";
 
 function confidenceTone(confidence: number): { tone: PillTone; label: string } {
@@ -30,6 +32,8 @@ export function Findings({
           const n = i + 1;
           const { tone, label } = confidenceTone(f.confidence);
           const isHot = highlighted === n;
+          const isCorpus = f.source_type === "corpus";
+          const secondary = isCorpus ? corpusLocator(f) : f.source;
           return (
             <li
               key={f.id}
@@ -44,10 +48,11 @@ export function Findings({
                 <span className="block truncate text-ink" title={f.title}>
                   {f.title}
                 </span>
-                <span className="block truncate text-ink-muted" title={f.source}>
-                  {f.source}
+                <span className="block truncate text-ink-muted" title={secondary}>
+                  {secondary}
                 </span>
               </span>
+              <CorpusSourceBadge kind={f.source_type} className="mt-0.5 shrink-0" />
               <Pill tone={tone} className="mt-0.5 shrink-0">
                 {label} · {(f.confidence * 100).toFixed(0)}%
               </Pill>

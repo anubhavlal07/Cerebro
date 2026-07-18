@@ -13,12 +13,7 @@ const BASE_OFFSET = 26;
 const LANE_GAP = 22;
 const CORNER = 9;
 
-/**
- * A back-edge (revision loop) drawn as a rounded "return bus" that bows out to
- * the left of the vertical spine, so conditional loops are visible instead of
- * collapsing onto the forward edges. Both endpoints attach to the nodes' left
- * handles; the bus routes further left the higher its lane.
- */
+/** A back-edge (revision loop) drawn as a rounded "return bus" bowing left of the spine. */
 export function LoopEdge({
   id,
   sourceX,
@@ -33,7 +28,6 @@ export function LoopEdge({
   const lane = data?.lane ?? 0;
   const bowX = Math.min(sourceX, targetX) - (BASE_OFFSET + lane * LANE_GAP);
 
-  // Clamp the corner radius so short loops still round cleanly.
   const r = Math.min(CORNER, Math.abs(targetY - sourceY) / 2, Math.abs(sourceX - bowX) / 2);
   const vSign = targetY < sourceY ? -1 : 1;
 

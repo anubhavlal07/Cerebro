@@ -1,3 +1,4 @@
+import { SourcesButton } from "@/components/documents/SourcesButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function Topbar() {
@@ -17,6 +18,7 @@ export function Topbar() {
       <span className="hidden font-mono text-[11px] tracking-[0.02em] text-ink-muted sm:inline">
         an instrument for thinking
       </span>
+      <SourcesButton />
       <ThemeToggle />
     </header>
   );

@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Pill, type PillTone } from "@/components/ui/Pill";
 import { RegionHead } from "@/components/ui/RegionHead";
 import { reportDownloadUrl } from "@/lib/client";
+import type { ScopeChoice } from "@/lib/documents";
 import type { ResearchRun } from "@/lib/useResearchRun";
 
 import { Findings } from "./Findings";
@@ -31,11 +32,14 @@ function reportMeta(run: ResearchRun): string {
   if (run.isStreamingReport) word = "streaming";
   else if (run.phase === "awaiting" && run.interrupt?.kind === "final") word = "final review";
   else if (run.phase === "done") word = "final";
-  return `${word} · ${total} sources · verified ${verified}/${total}`;
+  const base = `${word} · ${total} sources · verified ${verified}/${total}`;
+  const corpus = run.findings.filter((f) => f.source_type === "corpus").length;
+  return corpus > 0 ? `${base} · ${corpus} from your docs` : base;
 }
 
 export function Conversation({ run }: { run: ResearchRun }) {
   const [highlighted, setHighlighted] = useState<number | null>(null);
+  const [scope, setScope] = useState<ScopeChoice>("web-docs");
   const clearRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const onCite = useCallback((n: number) => {
@@ -67,11 +71,15 @@ export function Conversation({ run }: { run: ResearchRun }) {
               Cerebro decomposes your question into a plan, dispatches specialists, drafts a cited
               report, and pauses for your approval at each gate.
             </EmptyState>
-            <QuestionComposer onSubmit={run.start} busy={run.isBusy} />
+            <QuestionComposer
+              onSubmit={run.start}
+              busy={run.isBusy}
+              scope={scope}
+              onScopeChange={setScope}
+            />
           </div>
         ) : (
           <div className="mx-auto flex max-w-2xl flex-col gap-4">
-            {/* User turn */}
             <div>
               <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
                 You
@@ -156,7 +164,13 @@ export function Conversation({ run }: { run: ResearchRun }) {
 
             {(run.phase === "done" || run.phase === "error") && (
               <div className="border-t border-border pt-4">
-                <QuestionComposer onSubmit={run.start} busy={run.isBusy} compact />
+                <QuestionComposer
+                  onSubmit={run.start}
+                  busy={run.isBusy}
+                  compact
+                  scope={scope}
+                  onScopeChange={setScope}
+                />
               </div>
             )}
           </div>

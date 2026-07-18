@@ -31,11 +31,10 @@ import { TerminalNode, type TerminalNodeType } from "./TerminalNode";
 
 type AppNode = StageNodeType | TerminalNodeType;
 
-// Registered once at module scope — React Flow requires stable identities.
 const nodeTypes = { stage: StageNode, terminal: TerminalNode };
 const edgeTypes = { loop: LoopEdge };
 
-const NODE_HALF_W = 78; // half of the 156px node, for centering the viewport
+const NODE_HALF_W = 78;
 
 interface GraphViewProps {
   topology: GraphTopology;
@@ -148,11 +147,7 @@ function activeNodeId(states: NodeStateMap): string | null {
   return running;
 }
 
-/**
- * Gently pans the viewport to keep the active node in view as the run's
- * frontier advances — the "watch it work" signature. Panning only fires when
- * the active node *changes*, so it never fights a user who is exploring.
- */
+/** Gently pans the viewport to keep the active node in view as the frontier advances. */
 function FollowController({ activeId, layout }: { activeId: string | null; layout: LayoutResult }) {
   const { setCenter, getZoom } = useReactFlow();
   useEffect(() => {
@@ -218,7 +213,6 @@ export function GraphView({
   padding = 0.16,
 }: GraphViewProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState<AppNode>(
-    // Positions are static; node data is synced by the effect below.
     useMemo(() => buildNodes(layout, nodeStates, nodeMessages), [layout]), // eslint-disable-line react-hooks/exhaustive-deps
   );
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(
@@ -227,7 +221,6 @@ export function GraphView({
 
   const activeId = useMemo(() => activeNodeId(nodeStates), [nodeStates]);
 
-  // Sync node data (state + meta) in place so measured dimensions are kept.
   useEffect(() => {
     setNodes((prev) =>
       prev.map((n) => {
@@ -240,7 +233,6 @@ export function GraphView({
     );
   }, [nodeStates, nodeMessages, setNodes]);
 
-  // Re-decorate edges when the running frontier moves.
   useEffect(() => {
     setEdges((prev) => prev.map((e) => decorate(e, nodeStates)));
   }, [nodeStates, setEdges]);

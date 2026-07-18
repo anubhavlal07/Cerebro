@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 
+import { SourceScope } from "@/components/documents/SourceScope";
 import { Button } from "@/components/ui/Button";
+import { isReadyStatus, scopeToDocumentIds, type ScopeChoice } from "@/lib/documents";
+import { useDocuments } from "@/lib/queries";
 
 const EXAMPLES = [
   "Is intermittent fasting actually good for you?",
@@ -15,17 +18,33 @@ export function QuestionComposer({
   onSubmit,
   busy,
   compact = false,
+  scope,
+  onScopeChange,
 }: {
-  onSubmit: (question: string) => void;
+  onSubmit: (question: string, documentIds: string[] | null) => void;
   busy: boolean;
   compact?: boolean;
+  scope: ScopeChoice;
+  onScopeChange: (scope: ScopeChoice) => void;
 }) {
   const [value, setValue] = useState("");
+  const { data } = useDocuments();
+  const documents = data?.documents ?? [];
+
+  const resolveDocumentIds = (): string[] | null =>
+    scopeToDocumentIds(
+      scope,
+      documents.filter((d) => isReadyStatus(d.status)).map((d) => d.id),
+    );
+
+  const run = (question: string) => {
+    const q = question.trim();
+    if (!q || busy) return;
+    onSubmit(q, resolveDocumentIds());
+  };
 
   const submit = () => {
-    const q = value.trim();
-    if (!q || busy) return;
-    onSubmit(q);
+    run(value);
     setValue("");
   };
 
@@ -46,11 +65,21 @@ export function QuestionComposer({
           aria-label="Research question"
           className="w-full resize-none bg-transparent px-3 py-2.5 text-sm text-ink outline-none placeholder:text-ink-muted"
         />
-        <div className="flex items-center justify-between border-t border-border px-3 py-2">
-          <span className="font-mono text-[11px] text-ink-muted">⌘/Ctrl + ↵ to run</span>
-          <Button variant="primary" onClick={submit} disabled={busy || !value.trim()}>
-            {busy ? "Running…" : "Start research"}
-          </Button>
+        <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2">
+          <SourceScope
+            value={scope}
+            onChange={onScopeChange}
+            documents={documents}
+            busy={busy}
+          />
+          <div className="flex flex-none items-center gap-3">
+            <span className="hidden font-mono text-[11px] text-ink-muted sm:inline">
+              ⌘/Ctrl + ↵ to run
+            </span>
+            <Button variant="primary" onClick={submit} disabled={busy || !value.trim()}>
+              {busy ? "Running…" : "Start research"}
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -63,7 +92,7 @@ export function QuestionComposer({
                 key={q}
                 type="button"
                 disabled={busy}
-                onClick={() => onSubmit(q)}
+                onClick={() => run(q)}
                 className="rounded-[var(--radius-sm)] border border-border bg-surface px-2.5 py-1.5 text-left text-[13px] text-ink transition-colors hover:border-accent hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {q}

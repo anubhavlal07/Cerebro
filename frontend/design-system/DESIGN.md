@@ -214,3 +214,35 @@ Visible keyboard focus everywhere (`2px` accent outline, never removed) · WCAG-
 ---
 
 **For frontend-engineer:** build against `tokens.css` (Tailwind utilities + CSS vars) — never inline hexes. `preview.html` is the pixel reference for the workspace, nodes, HITL card, inspector, timeline, and state treatments. This doc is the intent; those two files are the exact values and treatments.
+
+---
+
+## Addendum — Corpus & documents (additive)
+
+The document-upload / corpus feature adds **no hue, no font role, no new radius**. It reuses
+the five-tone pill vocabulary, the shimmer skeleton, and the existing primitives. Full build
+spec: [`../../docs/corpus-ux-spec.md`](../../docs/corpus-ux-spec.md). Three system-level notes
+belong here:
+
+- **Drawer — a new surface type.** Corpus management lives in a right-anchored, on-demand
+  drawer (opened from the Topbar), *not* a 4th workspace column — the triptych stays intact. A
+  drawer is edge-anchored (viewport right/top/bottom, below the 52px Topbar), so it reads as a
+  **region** (no radius on the flush edge), on `--surface` with `border-l`, `shadow-lg`, and
+  `Modal`'s scrim + focus contract (`role="dialog"`, Esc, focus trap, return focus). Slides in
+  over `--duration-base`/`--ease-out`; reduced-motion shows it without transform.
+
+- **Provenance badge family.** Sources are now tagged by origin without spending the accent:
+  a mono 10px uppercase chip on `--surface-2`, distinguished by **label + leading marker**, not
+  color — `YOUR DOC` (filled brand-square marker), `WEB` (hollow ring), `PAPER` (ring + dot).
+  Provenance is orthogonal to the confidence pill; both can appear on one source row.
+
+- **Destructive-confirm treatment.** Accent is reserved for non-destructive primary action, so
+  a confirm-to-delete button reads **error at rest**: `text-error` on `bg-error-tint`, border
+  `color-mix(in oklab, var(--error) 45%, var(--border))`, `radius-sm`, weight 600 — the same
+  recipe as the error banner border. Promote to a `variant="danger"` on `ui/Button` if it
+  recurs; today it is a documented one-off in `DeleteDocumentDialog`.
+
+- **Ingest lifecycle maps onto existing status.** `queued`=`idle`, `extracting`/`chunking`/
+  `embedding`=`running` (label changes, tone does not), `ready`=`done`, `failed`=`error`.
+  Progress reuses `.graph-progress` (determinate by phase); unknown page/chunk counts show the
+  `skeleton` shimmer until `ready`.

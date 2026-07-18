@@ -1,5 +1,18 @@
+# Keep the build context small and free of local/dev/secret artifacts.
+.git/
 node_modules/
 .next/
 out/
 .turbo/
-.env*
+.swc/
+coverage/
+
+# Local env / secrets (build args supply NEXT_PUBLIC_* instead)
+.env
+.env.*
+
+# Dev / build meta not needed for the image
+*.tsbuildinfo
+npm-debug.log*
+Dockerfile
+.dockerignore

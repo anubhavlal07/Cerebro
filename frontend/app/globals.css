@@ -2,14 +2,7 @@
 @import "../design-system/tokens.css";
 @import "@xyflow/react/dist/style.css";
 
-/* ============================================================================
-   Component layer — stateful treatments that are awkward as raw utilities
-   (pseudo-element rings, keyframed halos, the streaming caret, skeletons,
-   JSON syntax colors). Every value resolves through design tokens; no raw
-   hexes live here.
-   ========================================================================== */
 @layer components {
-  /* --- eyebrow / labels --------------------------------------------------- */
   .eyebrow {
     font-family: var(--font-mono);
     font-size: 11px;
@@ -20,7 +13,6 @@
     font-weight: 500;
   }
 
-  /* --- graph node --------------------------------------------------------- */
   .graph-node {
     position: relative;
     width: 156px;
@@ -35,7 +27,6 @@
       box-shadow var(--duration-base) var(--ease-standard),
       transform var(--duration-base) var(--ease-standard);
   }
-  /* Hover/focus affordance — the node is inspectable (full meta on hover). */
   .graph-node:hover,
   .graph-node:focus-visible {
     box-shadow: var(--elevation-md);
@@ -45,7 +36,6 @@
     border-color: var(--accent);
   }
 
-  /* Human-in-the-loop gate: an accent rail marks where the run waits for you. */
   .graph-node__gatebar {
     position: absolute;
     left: 3px;
@@ -139,7 +129,6 @@
     background: var(--error-tint);
   }
 
-  /* collapsed terminal node (__start__ / __end__) */
   .graph-terminal {
     display: inline-flex;
     align-items: center;
@@ -160,7 +149,6 @@
     background: var(--done-tint);
   }
 
-  /* --- HITL approval card halo ------------------------------------------- */
   .hitl-card {
     border: 1.5px solid var(--interrupt);
     animation: var(--animate-interrupt);
@@ -185,7 +173,6 @@
     outline: none;
   }
 
-  /* --- streaming caret ---------------------------------------------------- */
   .stream-caret {
     display: inline-block;
     width: 7px;
@@ -196,7 +183,6 @@
     animation: var(--animate-caret);
   }
 
-  /* --- skeleton shimmer --------------------------------------------------- */
   .skeleton {
     height: 12px;
     border-radius: 4px;
@@ -210,7 +196,6 @@
     animation: var(--animate-shimmer);
   }
 
-  /* --- JSON inspector syntax colors -------------------------------------- */
   .json-key {
     color: var(--accent);
   }
@@ -227,7 +212,6 @@
     color: var(--ink-muted);
   }
 
-  /* --- report prose (serif document) ------------------------------------- */
   .report-prose {
     font-family: var(--font-serif);
     color: var(--ink);
@@ -286,7 +270,6 @@
     border-top: 1px solid var(--border);
     margin: 18px 0;
   }
-  /* inline [n] citations rendered as accent superscripts */
   .report-cite {
     font-family: var(--font-mono);
     font-size: 11px;
@@ -302,7 +285,6 @@
     text-decoration: underline;
   }
 
-  /* --- React Flow surface -------------------------------------------------- */
   .rf-surface .react-flow__attribution {
     background: transparent;
     font-family: var(--font-mono);
@@ -331,12 +313,10 @@
     fill: var(--ink-muted);
   }
 
-  /* Active edge (running frontier) gets an amber glow so the eye tracks work. */
   .rf-surface .rf-edge-active .react-flow__edge-path {
     filter: drop-shadow(0 0 3px color-mix(in oklab, var(--running) 55%, transparent));
   }
 
-  /* Revision-loop return-bus label */
   .graph-loop-label {
     position: absolute;
     pointer-events: none;
@@ -352,7 +332,6 @@
     white-space: nowrap;
   }
 
-  /* --- run progress bar (under the graph region head) --------------------- */
   .graph-progress {
     height: 3px;
     width: 100%;
@@ -378,7 +357,6 @@
     background: var(--error);
   }
 
-  /* --- graph state-key legend --------------------------------------------- */
   .graph-legend-panel {
     margin: 8px !important;
   }
@@ -467,8 +445,6 @@
   }
 }
 
-/* Reduced-motion: continuous motion becomes a legible static state (mirrors
-   the design system's reduced-motion contract). */
 @media (prefers-reduced-motion: reduce) {
   .graph-node.is-running::before {
     animation: none;

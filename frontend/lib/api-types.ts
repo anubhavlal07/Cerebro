@@ -164,6 +164,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Documents
+         * @description List all documents (newest first) with their current ingestion status.
+         */
+        get: operations["list_documents_documents_get"];
+        put?: never;
+        /**
+         * Upload Documents
+         * @description Accept one or more files, store + register them, and enqueue async ingestion.
+         */
+        post: operations["upload_documents_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Document
+         * @description Return one document, or 404 if it is unknown.
+         */
+        get: operations["get_document_documents__document_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Document
+         * @description Delete a document (its chunks cascade) and best-effort remove its stored bytes.
+         */
+        delete: operations["delete_document_documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/documents/{document_id}/reingest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reingest Document
+         * @description Reset a document to ``pending`` (dropping prior chunks/error) and re-enqueue it.
+         */
+        post: operations["reingest_document_documents__document_id__reingest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -225,6 +293,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Body_upload_documents_documents_post */
+        Body_upload_documents_documents_post: {
+            /** Files */
+            files: string[];
+        };
         /** CheckpointInfo */
         CheckpointInfo: {
             /** Checkpoint Id */
@@ -270,6 +343,60 @@ export interface components {
              * @default
              */
             notes: string;
+        };
+        /** DocumentListResponse */
+        DocumentListResponse: {
+            /** Documents */
+            documents?: components["schemas"]["DocumentModel"][];
+        };
+        /**
+         * DocumentModel
+         * @description A single uploaded document and its ingestion state.
+         */
+        DocumentModel: {
+            /** Id */
+            id: string;
+            /** Filename */
+            filename: string;
+            /** Mime Type */
+            mime_type: string;
+            /** Size Bytes */
+            size_bytes: number;
+            status: components["schemas"]["IngestionStatus"];
+            /** Error */
+            error?: string | null;
+            /** Page Count */
+            page_count?: number | null;
+            /** Chunk Count */
+            chunk_count?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * DocumentStatusEvent
+         * @description A document's ingestion pipeline advanced to a new stage.
+         */
+        DocumentStatusEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "document_status";
+            /** Document Id */
+            document_id: string;
+            status: components["schemas"]["IngestionStatus"];
+            /** Progress */
+            progress?: number | null;
+            /** Error */
+            error?: string | null;
         };
         /** DoneEvent */
         DoneEvent: {
@@ -318,6 +445,14 @@ export interface components {
             evidence: string;
             /** Confidence */
             confidence: number;
+            /**
+             * Source Type
+             * @default web
+             * @enum {string}
+             */
+            source_type: "web" | "academic" | "corpus";
+            /** Locator */
+            locator?: string | null;
         };
         /**
          * ForkRequest
@@ -380,6 +515,12 @@ export interface components {
             checkpoints?: components["schemas"]["CheckpointInfo"][];
         };
         /**
+         * IngestionStatus
+         * @description Lifecycle of a document through the ingestion pipeline.
+         * @enum {string}
+         */
+        IngestionStatus: "pending" | "extracting" | "chunking" | "embedding" | "ready" | "failed";
+        /**
          * InterruptEvent
          * @description The run paused at a HITL gate awaiting a decision.
          */
@@ -420,6 +561,21 @@ export interface components {
             role: string;
             /** Content */
             content: string;
+        };
+        /**
+         * MetricsEvent
+         * @description Per-run token usage, estimated cost, and latency.
+         *
+         *     Emitted incrementally on node transitions (a live cost meter) and once more when
+         *     the run segment finishes or pauses. See :mod:`cerebro.observability`.
+         */
+        MetricsEvent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "run_metrics";
+            metrics: components["schemas"]["RunMetrics"];
         };
         /**
          * NodeEvent
@@ -471,6 +627,67 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /**
+         * RunMetrics
+         * @description Per-run token usage, estimated cost, and latency.
+         *
+         *     ``estimated`` is True whenever any figure was approximated rather than read from a
+         *     provider's ``usage_metadata`` — always the case in offline mock mode, so the UI can
+         *     label the numbers "estimated (mock)". ``latency_ms`` is the run segment's total
+         *     wall-clock; per-node ``latency_ms`` is the summed wall-clock of that node's LLM calls.
+         */
+        RunMetrics: {
+            /**
+             * Tokens In
+             * @default 0
+             */
+            tokens_in: number;
+            /**
+             * Tokens Out
+             * @default 0
+             */
+            tokens_out: number;
+            /**
+             * Est Cost Usd
+             * @default 0
+             */
+            est_cost_usd: number;
+            /**
+             * Latency Ms
+             * @default 0
+             */
+            latency_ms: number;
+            /**
+             * Estimated
+             * @default false
+             */
+            estimated: boolean;
+            /** Per Node */
+            per_node?: components["schemas"]["RunNodeMetrics"][];
+        };
+        /**
+         * RunNodeMetrics
+         * @description Token/latency usage attributed to a single graph node within a run.
+         */
+        RunNodeMetrics: {
+            /** Node */
+            node: string;
+            /**
+             * Tokens In
+             * @default 0
+             */
+            tokens_in: number;
+            /**
+             * Tokens Out
+             * @default 0
+             */
+            tokens_out: number;
+            /**
+             * Latency Ms
+             * @default 0
+             */
+            latency_ms: number;
+        };
         /** RunRequest */
         RunRequest: {
             /**
@@ -478,6 +695,11 @@ export interface components {
              * @description The research question to investigate.
              */
             question: string;
+            /**
+             * Document Ids
+             * @description Optional run scope: restrict corpus retrieval to these uploaded documents.
+             */
+            document_ids?: string[] | null;
         };
         /** RunStartedEvent */
         RunStartedEvent: {
@@ -550,7 +772,7 @@ export interface components {
              * Specialist
              * @enum {string}
              */
-            specialist: "web" | "academic";
+            specialist: "web" | "academic" | "corpus";
         };
         /** TokenEvent */
         TokenEvent: {
@@ -568,6 +790,14 @@ export interface components {
             claim: string;
             /** Reason */
             reason: string;
+        };
+        /**
+         * UploadResponse
+         * @description Result of an upload request: the documents accepted for ingestion.
+         */
+        UploadResponse: {
+            /** Documents */
+            documents?: components["schemas"]["DocumentModel"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -840,6 +1070,150 @@ export interface operations {
             };
         };
     };
+    list_documents_documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentListResponse"];
+                };
+            };
+        };
+    };
+    upload_documents_documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_documents_documents_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_document_documents__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_document_documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reingest_document_documents__document_id__reingest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;
@@ -877,7 +1251,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": (components["schemas"]["RunStartedEvent"] | components["schemas"]["NodeEvent"] | components["schemas"]["NodeStatusEvent"] | components["schemas"]["FindingEvent"] | components["schemas"]["TokenEvent"] | components["schemas"]["CritiqueEvent"] | components["schemas"]["InterruptEvent"] | components["schemas"]["StateEvent"] | components["schemas"]["DoneEvent"] | components["schemas"]["ErrorEvent"])[];
+                    "application/json": (components["schemas"]["RunStartedEvent"] | components["schemas"]["NodeEvent"] | components["schemas"]["NodeStatusEvent"] | components["schemas"]["FindingEvent"] | components["schemas"]["TokenEvent"] | components["schemas"]["CritiqueEvent"] | components["schemas"]["InterruptEvent"] | components["schemas"]["MetricsEvent"] | components["schemas"]["StateEvent"] | components["schemas"]["DocumentStatusEvent"] | components["schemas"]["DoneEvent"] | components["schemas"]["ErrorEvent"])[];
                 };
             };
         };

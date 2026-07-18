@@ -1,0 +1,26 @@
+# Cloudflare Pages config for the Cerebro web frontend (static export).
+#
+# The app is a pure client SPA, so we ship a fully static build
+# (`output: export` -> ./out) and Pages serves it from the edge. No Pages Functions
+# / Workers runtime is used, so no compatibility flags are required.
+#
+# Cloudflare Pages project settings (dashboard, "Create > Pages > Connect to Git"):
+#   Framework preset:   Next.js (Static HTML Export)  [or "None"]
+#   Build command:      npm run build
+#   Build output dir:   out
+#   Root directory:     frontend
+#   Environment vars (Production + Preview):
+#     NEXT_OUTPUT           = export
+#     NEXT_PUBLIC_API_BASE_URL = https://<your-backend-host>     # e.g. https://cerebro-backend.fly.dev
+#     NEXT_TELEMETRY_DISABLED  = 1
+#
+# Local preview of the built assets:
+#   NEXT_OUTPUT=export npm run build && npx wrangler pages dev ./out
+#
+# Manual deploy (needs YOUR Cloudflare account + API token - confirmation-gated):
+#   NEXT_OUTPUT=export npm run build
+#   npx wrangler pages deploy ./out --project-name cerebro-web
+
+name = "cerebro-web"
+pages_build_output_dir = "out"
+compatibility_date = "2026-07-18"

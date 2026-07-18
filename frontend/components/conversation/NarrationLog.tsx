@@ -5,7 +5,6 @@ import type { NarrationEntry } from "@/lib/useResearchRun";
 
 export function NarrationLog({ entries }: { entries: NarrationEntry[] }) {
   if (entries.length === 0) return null;
-  // Newest last; cap the visible window so the panel stays dense, not endless.
   const shown = entries.slice(-8);
 
   return (

@@ -7,7 +7,6 @@ type Size = "md" | "sm";
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-accent text-accent-fg border-transparent hover:bg-accent-hover",
   secondary: "bg-surface text-ink border-border hover:bg-surface-2",
-  // Ghost is the only destructive path — it announces itself only on intent.
   ghost: "bg-transparent text-ink-muted border-transparent hover:bg-error-tint hover:text-error",
 };
 

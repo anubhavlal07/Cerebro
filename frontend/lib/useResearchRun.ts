@@ -3,7 +3,14 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { createThread, forkUrl, resumeUrl, runUrl, type ResumeRequest } from "@/lib/client";
+import {
+  createThread,
+  forkUrl,
+  resumeUrl,
+  runUrl,
+  type ResumeRequest,
+  type RunRequest,
+} from "@/lib/client";
 import { queryKeys } from "@/lib/queries";
 import {
   asDraftPayload,
@@ -14,6 +21,7 @@ import {
   type GraphTopology,
   type InterruptEvent,
   type RunEvent,
+  type RunMetrics,
   type StateResponse,
 } from "@/lib/sse";
 import { canonicalNode, type NodeStateMap } from "@/lib/graph-model";
@@ -39,6 +47,7 @@ interface RunState {
   interrupt: InterruptEvent | null;
   narration: NarrationEntry[];
   liveState: StateResponse | null;
+  metrics: RunMetrics | null;
   error: string | null;
   lastCheckpointId: string | null;
 }
@@ -57,6 +66,7 @@ type Action =
   | { type: "narrate"; node: string; message: string }
   | { type: "interrupt"; event: InterruptEvent }
   | { type: "state"; state: StateResponse }
+  | { type: "metrics"; metrics: RunMetrics }
   | { type: "done"; checkpointId: string | null }
   | { type: "error"; message: string };
 
@@ -76,6 +86,7 @@ const initialState: RunState = {
   interrupt: null,
   narration: [],
   liveState: null,
+  metrics: null,
   error: null,
   lastCheckpointId: null,
 };
@@ -109,6 +120,7 @@ function reducer(state: RunState, action: Action): RunState {
         critique: null,
         interrupt: null,
         narration: [],
+        metrics: null,
         error: null,
       };
     }
@@ -146,6 +158,8 @@ function reducer(state: RunState, action: Action): RunState {
       };
     case "critique":
       return { ...state, critique: action.critique };
+    case "metrics":
+      return { ...state, metrics: action.metrics };
 
     case "narrate":
       return {
@@ -223,7 +237,7 @@ function reducer(state: RunState, action: Action): RunState {
 }
 
 export interface ResearchRun extends RunState {
-  start: (question: string) => Promise<void>;
+  start: (question: string, documentIds?: string[] | null) => Promise<void>;
   resume: (request: ResumeRequest) => Promise<void>;
   fork: (request: {
     checkpoint_id: string;
@@ -294,6 +308,9 @@ export function useResearchRun(topology: GraphTopology | undefined): ResearchRun
           dispatch({ type: "interrupt", event });
           if (threadIdRef.current) invalidateThread(threadIdRef.current);
           break;
+        case "run_metrics":
+          dispatch({ type: "metrics", metrics: event.metrics });
+          break;
         case "state":
           dispatch({ type: "state", state: event.state });
           if (threadIdRef.current) invalidateThread(threadIdRef.current);
@@ -324,7 +341,7 @@ export function useResearchRun(topology: GraphTopology | undefined): ResearchRun
   );
 
   const start = useCallback(
-    async (question: string) => {
+    async (question: string, documentIds?: string[] | null) => {
       const trimmed = question.trim();
       if (!trimmed) return;
       abortRef.current?.abort();
@@ -333,7 +350,8 @@ export function useResearchRun(topology: GraphTopology | undefined): ResearchRun
         const threadId = await createThread(controller.signal);
         threadIdRef.current = threadId;
         dispatch({ type: "reset-run", threadId, question: trimmed, ids: idsRef.current });
-        await openStream(runUrl(threadId), { question: trimmed });
+        const body: RunRequest = { question: trimmed, document_ids: documentIds ?? null };
+        await openStream(runUrl(threadId), body);
       } catch (err) {
         dispatch({ type: "error", message: describeError(err) });
       }

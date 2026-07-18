@@ -64,8 +64,6 @@ export function Report({ reportText, isStreaming, metaLabel, onCite }: ReportPro
     () => ({
       p: ({ children }) => <p>{injectCitations(children, onCite)}</p>,
       li: ({ children }) => <li>{injectCitations(children, onCite)}</li>,
-      // Report headings render through the .report-prose scale; drop any
-      // duplicate top-level h1 (we render the title ourselves).
       h1: ({ children }) => <h2>{children}</h2>,
       a: ({ children, href }) => {
         if (!isValidElement(children) && typeof children === "string" && /^\d+$/.test(children.trim())) {

@@ -8,11 +8,14 @@ export function Modal({
   open,
   onClose,
   title,
+  size = "lg",
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  /** "lg" = large content viewer (default); "sm" = compact confirm/dialog. */
+  size?: "lg" | "sm";
   children: React.ReactNode;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -40,7 +43,11 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="flex h-[80vh] w-full max-w-4xl flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-lg"
+        className={
+          size === "sm"
+            ? "flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-lg"
+            : "flex h-[80vh] w-full max-w-4xl flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-lg"
+        }
       >
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <span className="eyebrow">{title}</span>

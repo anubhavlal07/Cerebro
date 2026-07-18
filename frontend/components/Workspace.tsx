@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { Conversation } from "@/components/conversation/Conversation";
 import { ControlPanel } from "@/components/control/ControlPanel";
+import { SourcesDrawerProvider } from "@/components/documents/SourcesDrawer";
 import { GraphPanel } from "@/components/graph/GraphPanel";
 import { Topbar } from "@/components/Topbar";
 import { layoutTopology } from "@/lib/graph-layout";
@@ -27,8 +28,9 @@ export function Workspace() {
   };
 
   return (
-    <main className="flex h-dvh flex-col bg-canvas text-ink">
-      <Topbar />
+    <SourcesDrawerProvider>
+      <main className="flex h-dvh flex-col bg-canvas text-ink">
+        <Topbar />
       <div className="min-h-0 flex-1 overflow-auto p-3 sm:p-4 lg:overflow-hidden">
         <div className="grid min-h-full grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-lg)] border border-border bg-border shadow-md lg:h-full lg:grid-cols-[340px_1fr_320px]">
           <div className="flex min-h-[380px] flex-col lg:min-h-0">
@@ -53,6 +55,7 @@ export function Workspace() {
           </div>
         </div>
       </div>
-    </main>
+      </main>
+    </SourcesDrawerProvider>
   );
 }

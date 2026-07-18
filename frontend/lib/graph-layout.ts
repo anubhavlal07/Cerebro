@@ -23,14 +23,7 @@ const PAD_Y = 16;
 
 const edgeKey = (s: string, t: string): string => `${s}->${t}`;
 
-/**
- * Layered top-to-bottom layout for the research graph.
- *
- * The topology is a DAG with a few conditional back-edges (revise loops). We
- * classify back-edges with a DFS, rank nodes by longest forward path, then
- * spread same-rank nodes horizontally. The result is a clean vertical spine
- * that fits the narrow graph column, with loop edges drawn as returns.
- */
+/** Layered top-to-bottom layout for the research graph (DAG with conditional back-edges). */
 export function layoutTopology(topology: GraphTopology | undefined): LayoutResult {
   const nodes = topology?.nodes ?? [];
   const edges = topology?.edges ?? [];
@@ -46,10 +39,8 @@ export function layoutTopology(topology: GraphTopology | undefined): LayoutResul
     if (forward.has(e.source)) forward.get(e.source)!.push(e.target);
   }
 
-  // Classify back-edges (target currently on the DFS stack) so ranking uses a
-  // pure DAG. Start from a source-like node when present.
   const backEdges = new Set<string>();
-  const color = new Map<string, 0 | 1 | 2>(); // 0 white, 1 gray, 2 black
+  const color = new Map<string, 0 | 1 | 2>();
   for (const id of ids) color.set(id, 0);
 
   const dfs = (u: string): void => {
@@ -65,7 +56,6 @@ export function layoutTopology(topology: GraphTopology | undefined): LayoutResul
   for (const r of roots.length ? roots : ids) if (color.get(r) === 0) dfs(r);
   for (const id of ids) if (color.get(id) === 0) dfs(id);
 
-  // Longest-path ranking over forward (non-back) edges.
   const indeg = new Map<string, number>();
   for (const id of ids) indeg.set(id, 0);
   for (const e of edges) {
@@ -89,7 +79,6 @@ export function layoutTopology(topology: GraphTopology | undefined): LayoutResul
     }
   }
 
-  // Group by rank preserving topology order for stable horizontal placement.
   const byRank = new Map<number, string[]>();
   for (const id of ids) {
     const r = rank.get(id) ?? 0;
@@ -108,10 +97,6 @@ export function layoutTopology(topology: GraphTopology | undefined): LayoutResul
     });
   }
 
-  // Assign each back-edge a left-routing lane. Loops whose vertical spans
-  // overlap must sit in different lanes, or their return buses would draw on
-  // top of each other. Shorter loops take the innermost lanes (closest to the
-  // spine); longer ones bow further out.
   const rankOf = (id: string): number => rank.get(id) ?? 0;
   const loops = [...backEdges]
     .map((key) => {

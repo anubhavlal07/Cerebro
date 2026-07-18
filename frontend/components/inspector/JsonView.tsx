@@ -1,7 +1,5 @@
 import { Fragment, type ReactNode } from "react";
 
-// Matches JSON keys, strings, literals, numbers, and punctuation in a
-// 2-space-indented JSON.stringify output.
 const TOKEN_RE =
   /("(?:\\.|[^"\\])*"\s*:)|("(?:\\.|[^"\\])*")|(\btrue\b|\bfalse\b|\bnull\b)|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|([{}[\],])/g;
 

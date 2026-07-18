@@ -1,9 +1,5 @@
 import type { CheckpointInfo } from "@/lib/sse";
 
-/* ---------------------------------------------------------------------------
- * The graph's visual state language (see DESIGN.md §Graph). Every node in the
- * topology is in exactly one of these at any moment during a run.
- * ------------------------------------------------------------------------- */
 export type NodeState = "idle" | "queued" | "running" | "interrupted" | "done" | "error";
 
 export type NodeStateMap = Record<string, NodeState>;
@@ -45,10 +41,7 @@ export const nodeRole = (id: string): string => NODE_ROLES[id] ?? "";
 const GATE_NODES = new Set(["plan_gate", "draft_gate", "finalize"]);
 export const isGateNode = (id: string): boolean => GATE_NODES.has(id);
 
-/**
- * Plain-language labels for the conditional revision loops (the graph's
- * back-edges). Falls back to any label the topology already carries.
- */
+/** Plain-language labels for the conditional revision loops (graph back-edges). */
 const LOOP_LABELS: Record<string, string> = {
   "plan_gate->planner": "revise plan",
   "draft_gate->research_team": "dig deeper",
@@ -77,11 +70,7 @@ function prettify(id: string): string {
 /** The two collapsed terminal nodes get a distinct, minimal treatment. */
 export const isTerminalNode = (id: string): boolean => id === "__start__" || id === "__end__";
 
-/**
- * Map an SSE event's node id to the canonical topology node it belongs to.
- * The research subgraph emits internal node ids (`lead`, `web_search_agent`,
- * `academic_agent`, `reduce`) — all of which roll up to `research_team`.
- */
+/** Map an SSE event's node id to the canonical topology node (research sub-nodes roll up to research_team). */
 export function canonicalNode(id: string, topologyIds: ReadonlySet<string>): string {
   if (topologyIds.has(id)) return id;
   return "research_team";
@@ -105,10 +94,6 @@ export function stateBadge(state: NodeState): string {
   }
 }
 
-/* ---------------------------------------------------------------------------
- * Checkpoint labelling for the timeline. The backend gives us `next` (the
- * pending node) and `awaiting_input`; we turn that into plain language.
- * ------------------------------------------------------------------------- */
 const CHECKPOINT_LABELS: Record<string, string> = {
   planner: "Planning the run",
   plan_gate: "Paused — approve plan",

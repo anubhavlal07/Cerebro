@@ -1,6 +1,7 @@
 "use client";
 
 import { HitlCard } from "@/components/hitl/HitlCard";
+import { MetricsPanel } from "@/components/inspector/MetricsPanel";
 import { StateInspector } from "@/components/inspector/StateInspector";
 import { CheckpointTimeline } from "@/components/timeline/CheckpointTimeline";
 import { Pill, type PillTone } from "@/components/ui/Pill";
@@ -44,8 +45,6 @@ export function ControlPanel({
         <Pill tone={status.tone}>{status.label}</Pill>
       </RegionHead>
 
-      {/* [&>*]:shrink-0 keeps each panel (esp. the HITL card + its action buttons) at its
-          natural height so nothing gets squished on short screens — the column scrolls instead. */}
       <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto p-3.5 [&>*]:shrink-0">
         {run.interrupt ? (
           <HitlCard
@@ -68,6 +67,8 @@ export function ControlPanel({
         ) : null}
 
         <StateInspector value={inspectorValue} live={inspectorLive} note={inspectorNote} />
+
+        <MetricsPanel metrics={run.metrics} />
 
         <CheckpointTimeline
           threadId={run.threadId}

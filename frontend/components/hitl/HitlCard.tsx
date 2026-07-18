@@ -51,9 +51,6 @@ export function HitlCard({
     interrupt.kind === "draft" ? asDraftPayload(interrupt).draft : "",
   );
 
-  // On a stacked/narrow layout the control column sits below the fold, so bring the
-  // approval card into view whenever a new gate appears — the run has paused for the
-  // human and the action buttons must be reachable without hunting for them.
   const cardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
