@@ -7,6 +7,7 @@ export type CreateThreadResponse = S["CreateThreadResponse"];
 export type StateResponse = S["StateResponse"];
 export type HistoryResponse = S["HistoryResponse"];
 export type GraphTopology = S["GraphTopology"];
+export type ExampleQuestions = S["ExampleQuestions"];
 export type ResumeRequest = S["ResumeRequest"];
 export type ForkRequest = S["ForkRequest"];
 export type RunRequest = S["RunRequest"];
@@ -41,6 +42,10 @@ export async function createThread(signal?: AbortSignal): Promise<string> {
 
 export const getGraphTopology = (signal?: AbortSignal): Promise<GraphTopology> =>
   getJson<GraphTopology>("/meta/graph", signal);
+
+/** GET /meta/examples → a fresh, randomly-sampled set of starter questions. */
+export const getExampleQuestions = (count = 4, signal?: AbortSignal): Promise<ExampleQuestions> =>
+  getJson<ExampleQuestions>(`/meta/examples?count=${count}`, signal);
 
 export const getThreadState = (threadId: string, signal?: AbortSignal): Promise<StateResponse> =>
   getJson<StateResponse>(`/threads/${threadId}/state`, signal);

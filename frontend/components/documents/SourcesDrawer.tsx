@@ -110,7 +110,7 @@ function SourcesDrawer({ open, onClose }: { open: boolean; onClose: () => void }
       <div
         onMouseDown={onClose}
         className={
-          "absolute inset-0 bg-[color-mix(in_oklab,var(--ink)_38%,transparent)] transition-opacity duration-[var(--duration-base)] " +
+          "absolute inset-0 bg-[color-mix(in_oklab,var(--ink)_38%,transparent)] backdrop-blur-sm transition-opacity duration-[var(--duration-base)] " +
           (shown ? "opacity-100" : "opacity-0")
         }
       />
@@ -121,7 +121,7 @@ function SourcesDrawer({ open, onClose }: { open: boolean; onClose: () => void }
         aria-modal="true"
         aria-label="Sources and corpus"
         className={
-          "absolute right-0 top-[52px] bottom-0 flex w-[min(440px,92vw)] flex-col border-l border-border bg-surface shadow-lg transition-transform duration-[var(--duration-base)] ease-[cubic-bezier(0,0,0.2,1)] max-lg:w-full " +
+          "absolute right-0 top-[56px] bottom-0 flex w-[min(440px,92vw)] flex-col border-l border-border bg-surface shadow-lg [box-shadow:inset_1px_1px_0_0_var(--glass-hi),var(--elevation-lg)] transition-transform duration-[var(--duration-base)] ease-[cubic-bezier(0,0,0.2,1)] max-lg:w-full " +
           (shown ? "translate-x-0" : "translate-x-full")
         }
       >

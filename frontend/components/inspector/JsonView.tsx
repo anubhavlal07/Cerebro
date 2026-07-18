@@ -32,7 +32,7 @@ function highlight(json: string): ReactNode[] {
 export function JsonView({ value }: { value: unknown }) {
   const json = JSON.stringify(value, null, 2) ?? "null";
   return (
-    <pre className="m-0 overflow-auto bg-[color-mix(in_oklab,var(--surface-2)_45%,var(--surface))] p-3 font-mono text-[12px] leading-[19px] text-ink">
+    <pre className="m-0 max-h-[20rem] overflow-auto bg-[color-mix(in_oklab,var(--surface-2)_45%,var(--surface))] p-3 font-mono text-[12px] leading-[19px] text-ink">
       {highlight(json)}
     </pre>
   );

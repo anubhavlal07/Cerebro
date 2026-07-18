@@ -5,14 +5,7 @@ import { useState } from "react";
 import { SourceScope } from "@/components/documents/SourceScope";
 import { Button } from "@/components/ui/Button";
 import { isReadyStatus, scopeToDocumentIds, type ScopeChoice } from "@/lib/documents";
-import { useDocuments } from "@/lib/queries";
-
-const EXAMPLES = [
-  "Is intermittent fasting actually good for you?",
-  "Do electric cars really help the environment?",
-  "How much sleep do adults actually need?",
-  "Does working from home make people more productive?",
-];
+import { useDocuments, useExampleQuestions } from "@/lib/queries";
 
 export function QuestionComposer({
   onSubmit,
@@ -30,6 +23,8 @@ export function QuestionComposer({
   const [value, setValue] = useState("");
   const { data } = useDocuments();
   const documents = data?.documents ?? [];
+  const { data: examplesData } = useExampleQuestions(!compact);
+  const examples = examplesData?.questions ?? [];
 
   const resolveDocumentIds = (): string[] | null =>
     scopeToDocumentIds(
@@ -49,8 +44,8 @@ export function QuestionComposer({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="rounded-[var(--radius-md)] border border-border bg-surface-2 focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--ring)]">
+    <div className="flex flex-col gap-3.5">
+      <div className="rounded-[var(--radius-lg)] border border-border bg-surface-2 shadow-sm transition-shadow focus-within:border-accent focus-within:shadow-[0_0_0_3px_var(--ring)]">
         <textarea
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -63,7 +58,7 @@ export function QuestionComposer({
           rows={compact ? 2 : 3}
           placeholder="Ask a research question…"
           aria-label="Research question"
-          className="w-full resize-none bg-transparent px-3 py-2.5 text-sm text-ink outline-none placeholder:text-ink-muted"
+          className="w-full resize-none bg-transparent px-3.5 py-3 text-sm text-ink outline-none placeholder:text-ink-faint"
         />
         <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2">
           <SourceScope
@@ -72,10 +67,10 @@ export function QuestionComposer({
             documents={documents}
             busy={busy}
           />
-          <div className="flex flex-none items-center gap-3">
-            <span className="hidden font-mono text-[11px] text-ink-muted sm:inline">
-              ⌘/Ctrl + ↵ to run
-            </span>
+          <div className="flex flex-none items-center gap-2.5">
+            <kbd className="hidden rounded-[var(--radius-xs)] border border-border bg-surface px-1.5 py-px font-mono text-[10.5px] leading-4 text-ink-faint sm:inline-block">
+              ⌘/Ctrl ↵
+            </kbd>
             <Button variant="primary" onClick={submit} disabled={busy || !value.trim()}>
               {busy ? "Running…" : "Start research"}
             </Button>
@@ -83,17 +78,17 @@ export function QuestionComposer({
         </div>
       </div>
 
-      {!compact ? (
-        <div className="flex flex-col gap-1.5">
+      {!compact && examples.length > 0 ? (
+        <div className="flex flex-col gap-2">
           <span className="eyebrow">Try one</span>
           <div className="flex flex-wrap gap-2">
-            {EXAMPLES.map((q) => (
+            {examples.map((q) => (
               <button
                 key={q}
                 type="button"
                 disabled={busy}
                 onClick={() => run(q)}
-                className="rounded-[var(--radius-sm)] border border-border bg-surface px-2.5 py-1.5 text-left text-[13px] text-ink transition-colors hover:border-accent hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-[var(--radius-sm)] border border-border bg-surface px-2.5 py-1.5 text-left text-[13px] text-ink-muted transition-colors hover:border-accent hover:bg-surface-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {q}
               </button>

@@ -10,9 +10,7 @@ export function DraftEditor({
   onChange: (draft: string) => void;
 }) {
   if (!editing) {
-    return (
-      <div className="field-value max-h-72 overflow-auto whitespace-pre-wrap">{draft}</div>
-    );
+    return <div className="field-value whitespace-pre-wrap leading-[19px]">{draft}</div>;
   }
   return (
     <textarea
@@ -20,7 +18,7 @@ export function DraftEditor({
       onChange={(e) => onChange(e.target.value)}
       rows={16}
       aria-label="Draft report"
-      className="field-value is-editing max-h-96 w-full resize-y"
+      className="field-value is-editing max-h-96 w-full resize-y leading-[19px]"
     />
   );
 }

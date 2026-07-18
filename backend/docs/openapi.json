@@ -636,6 +636,50 @@
         }
       }
     },
+    "/meta/examples": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "summary": "Example Questions",
+        "description": "A fresh, randomly-sampled set of starter questions for the composer.\n\nSampled per request from ``settings.example_questions`` so the composer's\n\"Try one\" prompts differ each visit.",
+        "operationId": "example_questions_meta_examples_get",
+        "parameters": [
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 4,
+              "title": "Count"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExampleQuestions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/meta/graph": {
       "get": {
         "tags": [
@@ -973,6 +1017,20 @@
           "message"
         ],
         "title": "ErrorEvent"
+      },
+      "ExampleQuestions": {
+        "properties": {
+          "questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "title": "ExampleQuestions",
+        "description": "A freshly-sampled set of starter questions for the composer."
       },
       "FindingEvent": {
         "properties": {
@@ -1314,7 +1372,7 @@
           "metrics"
         ],
         "title": "MetricsEvent",
-        "description": "Per-run token usage, estimated cost, and latency.\n\nEmitted incrementally on node transitions (a live cost meter) and once more when\nthe run segment finishes or pauses. See :mod:`cerebro.observability`."
+        "description": "Per-run token usage, estimated cost, and latency."
       },
       "NodeEvent": {
         "properties": {
@@ -1422,7 +1480,7 @@
           "action"
         ],
         "title": "ResumeRequest",
-        "description": "A human decision that resumes an interrupted run.\n\n``plan``/``draft`` carry the *edited* state for edit-and-approve; they are folded\nback into the graph via ``Command(resume=...)``."
+        "description": "A human decision that resumes an interrupted run."
       },
       "RunMetrics": {
         "properties": {
@@ -1461,7 +1519,7 @@
         },
         "type": "object",
         "title": "RunMetrics",
-        "description": "Per-run token usage, estimated cost, and latency.\n\n``estimated`` is True whenever any figure was approximated rather than read from a\nprovider's ``usage_metadata`` \u2014 always the case in offline mock mode, so the UI can\nlabel the numbers \"estimated (mock)\". ``latency_ms`` is the run segment's total\nwall-clock; per-node ``latency_ms`` is the summed wall-clock of that node's LLM calls."
+        "description": "Per-run token usage, estimated cost, and latency."
       },
       "RunNodeMetrics": {
         "properties": {

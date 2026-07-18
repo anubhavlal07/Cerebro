@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -19,7 +20,13 @@ from cerebro.graph.build import compile_graph
 from cerebro.graph.checkpointer import checkpointer_cm
 from cerebro.ingestion.queue import InProcessIngestionQueue
 from cerebro.logging import configure_logging, get_logger
-from cerebro.schemas.api import ErrorResponse, GraphEdge, GraphNode, GraphTopology
+from cerebro.schemas.api import (
+    ErrorResponse,
+    ExampleQuestions,
+    GraphEdge,
+    GraphNode,
+    GraphTopology,
+)
 from cerebro.schemas.events import AnyEvent
 
 logger = get_logger("cerebro.api")
@@ -206,6 +213,17 @@ def create_app() -> FastAPI:
     async def event_schema() -> list[AnyEvent]:
         """Schema anchor: surfaces every SSE event type in OpenAPI for TS codegen."""
         return []
+
+    @app.get("/meta/examples", response_model=ExampleQuestions, tags=["meta"])
+    async def example_questions(count: int = 4) -> ExampleQuestions:
+        """A fresh, randomly-sampled set of starter questions for the composer.
+
+        Sampled per request from ``settings.example_questions`` so the composer's
+        "Try one" prompts differ each visit.
+        """
+        pool = list(settings.example_questions)
+        n = max(1, min(count, len(pool))) if pool else 0
+        return ExampleQuestions(questions=random.sample(pool, n) if n else [])
 
     @app.get("/meta/graph", response_model=GraphTopology, tags=["meta"])
     async def graph_topology(request: Request) -> GraphTopology:

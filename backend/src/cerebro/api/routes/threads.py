@@ -54,13 +54,15 @@ _DOCX_MEDIA = "application/vnd.openxmlformats-officedocument.wordprocessingml.do
 
 
 async def _report_and_title(thread_id: str, graph: GraphDep) -> tuple[str, str]:
+    """Return the report markdown (with a Sources section appended) and its title."""
     config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
     snapshot = await graph.aget_state(config)
     report = snapshot.values.get("draft_report")
     if not report:
         raise HTTPException(status_code=404, detail="No report is available for this thread yet.")
     title = str(snapshot.values.get("research_question") or "Cerebro report")
-    return str(report), title
+    findings = snapshot.values.get("findings") or []
+    return str(report) + export.sources_markdown(findings), title
 
 
 @router.get("/{thread_id}/report.docx", tags=["export"])

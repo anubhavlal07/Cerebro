@@ -52,10 +52,10 @@ export function Uploader() {
         onDrop={onDrop}
         data-dragover={dragOver}
         className={clsx(
-          "flex flex-col items-center gap-2 rounded-[var(--radius-md)] border border-dashed bg-surface-2 px-4 py-5 text-center transition-colors",
+          "flex flex-col items-center gap-2 rounded-[var(--radius-md)] border border-dashed px-4 py-6 text-center transition-colors",
           dragOver
-            ? "border-accent shadow-[0_0_0_3px_var(--ring)]"
-            : "border-border",
+            ? "border-accent bg-accent-tint shadow-[0_0_0_3px_var(--ring)]"
+            : "border-border-strong bg-surface-2 hover:border-accent hover:bg-accent-tint",
         )}
       >
         <input
@@ -67,7 +67,7 @@ export function Uploader() {
           className="sr-only"
           aria-label="Choose files to add to your corpus"
         />
-        <p className="text-sm text-ink" aria-live="polite">
+        <p className="text-sm font-medium text-ink" aria-live="polite">
           {dragOver ? "Release to add to your corpus" : "Drop files here or choose files"}
         </p>
         <p className="font-mono text-[11px] text-ink-muted">{DROPZONE_HINT}</p>

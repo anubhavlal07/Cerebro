@@ -23,11 +23,9 @@ export function Findings({
   if (findings.length === 0) return null;
 
   return (
-    <div className="mt-3.5 border-t border-border pt-3">
-      <div className="eyebrow mb-2">
-        Sources · {findings.length}
-      </div>
-      <ol className="flex flex-col gap-1.5">
+    <div className="mt-4 border-t border-border pt-3">
+      <div className="eyebrow mb-2.5">Sources · {findings.length}</div>
+      <ol className="flex flex-col">
         {findings.map((f, i) => {
           const n = i + 1;
           const { tone, label } = confidenceTone(f.confidence);
@@ -39,11 +37,11 @@ export function Findings({
               key={f.id}
               id={`finding-${n}`}
               className={clsx(
-                "flex items-start gap-2 rounded-[var(--radius-sm)] px-1.5 py-1 font-mono text-xs leading-5 transition-colors",
-                isHot && "bg-[color-mix(in_oklab,var(--running)_22%,transparent)]",
+                "flex items-start gap-2.5 border-t border-border px-1.5 py-2 font-mono text-xs leading-5 transition-colors first:border-t-0",
+                isHot && "bg-accent-tint",
               )}
             >
-              <span className="shrink-0 text-accent">[{n}]</span>
+              <span className="shrink-0 pt-px text-accent">[{n}]</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-ink" title={f.title}>
                   {f.title}
@@ -52,8 +50,8 @@ export function Findings({
                   {secondary}
                 </span>
               </span>
-              <CorpusSourceBadge kind={f.source_type} className="mt-0.5 shrink-0" />
-              <Pill tone={tone} className="mt-0.5 shrink-0">
+              <CorpusSourceBadge kind={f.source_type} className="mt-px shrink-0" />
+              <Pill tone={tone} className="mt-px shrink-0">
                 {label} · {(f.confidence * 100).toFixed(0)}%
               </Pill>
             </li>

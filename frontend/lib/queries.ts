@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   deleteDocument,
+  getExampleQuestions,
   getGraphTopology,
   getThreadHistory,
   getThreadState,
@@ -10,6 +11,7 @@ import {
   uploadDocuments,
   type DocumentListResponse,
   type DocumentModel,
+  type ExampleQuestions,
   type GraphTopology,
   type HistoryResponse,
   type StateResponse,
@@ -18,6 +20,7 @@ import { isProcessingStatus } from "@/lib/documents";
 
 export const queryKeys = {
   topology: ["graph-topology"] as const,
+  examples: ["example-questions"] as const,
   state: (threadId: string) => ["thread-state", threadId] as const,
   history: (threadId: string) => ["thread-history", threadId] as const,
   documents: ["documents"] as const,
@@ -30,6 +33,18 @@ export function useGraphTopology() {
     queryFn: ({ signal }) => getGraphTopology(signal),
     staleTime: Infinity,
     gcTime: Infinity,
+  });
+}
+
+/** Starter questions for the composer — the backend samples a fresh set per request,
+ *  so refetch on every mount to keep the "Try one" prompts new each visit. */
+export function useExampleQuestions(enabled = true) {
+  return useQuery<ExampleQuestions>({
+    queryKey: queryKeys.examples,
+    queryFn: ({ signal }) => getExampleQuestions(4, signal),
+    enabled,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 }
 

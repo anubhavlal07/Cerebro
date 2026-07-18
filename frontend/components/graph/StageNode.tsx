@@ -47,7 +47,7 @@ export function StageNode({ id, data }: NodeProps<StageNodeType>) {
       <Handle id="lt" type="target" position={Position.Left} style={HANDLE_STYLE} isConnectable={false} />
       <div className="flex items-center gap-[7px]">
         <span className="graph-node__dot" aria-hidden="true" />
-        <span className="text-[13px] font-medium leading-4 tracking-[-0.005em] text-ink">
+        <span className="min-w-0 flex-1 truncate font-mono text-[12px] font-medium leading-4 tracking-[-0.01em] text-ink">
           {data.title}
         </span>
         {badge ? <span className="graph-node__badge">{badge}</span> : null}

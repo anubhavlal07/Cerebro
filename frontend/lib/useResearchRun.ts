@@ -25,6 +25,7 @@ import {
   type StateResponse,
 } from "@/lib/sse";
 import { canonicalNode, type NodeStateMap } from "@/lib/graph-model";
+import { loadRuns, saveRun, type PersistedRun } from "@/lib/runStorage";
 
 export type RunPhase = "idle" | "running" | "awaiting" | "done" | "error";
 
@@ -68,7 +69,8 @@ type Action =
   | { type: "state"; state: StateResponse }
   | { type: "metrics"; metrics: RunMetrics }
   | { type: "done"; checkpointId: string | null }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  | { type: "hydrate"; snapshot: PersistedRun };
 
 const idleStates = (ids: string[]): NodeStateMap =>
   Object.fromEntries(ids.map((id) => [id, "idle" as const]));
@@ -231,6 +233,33 @@ function reducer(state: RunState, action: Action): RunState {
       return { ...state, phase: "error", error: action.message, isStreamingReport: false, nodeStates };
     }
 
+    case "hydrate": {
+      // Restore a saved run. Normalize phase so a run saved mid-stream never renders as
+      // "running" forever: awaiting if a gate is pending, keep done/error, else idle-with-data.
+      const s = action.snapshot;
+      const phase: RunPhase = s.interrupt
+        ? "awaiting"
+        : s.phase === "done" || s.phase === "error"
+          ? s.phase
+          : "idle";
+      return {
+        ...initialState,
+        threadId: s.threadId,
+        question: s.question,
+        phase,
+        nodeStates: s.nodeStates ?? {},
+        nodeMessages: s.nodeMessages ?? {},
+        findings: s.findings ?? [],
+        reportText: s.reportText ?? "",
+        isStreamingReport: false,
+        critique: s.critique ?? null,
+        interrupt: s.interrupt ?? null,
+        narration: s.narration ?? [],
+        metrics: s.metrics ?? null,
+        lastCheckpointId: s.lastCheckpointId ?? null,
+      };
+    }
+
     default:
       return state;
   }
@@ -246,6 +275,8 @@ export interface ResearchRun extends RunState {
     decision?: ResumeRequest | null;
   }) => Promise<void>;
   cancel: () => void;
+  /** Reopen a saved run from localStorage into the workspace. */
+  hydrate: (snapshot: PersistedRun) => void;
   isBusy: boolean;
 }
 
@@ -389,6 +420,56 @@ export function useResearchRun(topology: GraphTopology | undefined): ResearchRun
     abortRef.current = null;
   }, []);
 
+  const hydrate = useCallback(
+    (snapshot: PersistedRun) => {
+      abortRef.current?.abort();
+      threadIdRef.current = snapshot.threadId;
+      const maxId = snapshot.narration.reduce((m, n) => Math.max(m, n.id), -1);
+      narrationSeq = Math.max(narrationSeq, maxId + 1);
+      dispatch({ type: "hydrate", snapshot });
+      // If the backend still has this thread (SQLite checkpointer), refetch its live
+      // state + checkpoint history so the timeline/inspector reconnect and resume works.
+      invalidateThread(snapshot.threadId);
+    },
+    [invalidateThread],
+  );
+
+  // Autosave the run to localStorage (debounced to coalesce token streaming).
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (!state.threadId || !state.question) return;
+    const snapshot: PersistedRun = {
+      threadId: state.threadId,
+      question: state.question,
+      phase: state.phase,
+      nodeStates: state.nodeStates,
+      nodeMessages: state.nodeMessages,
+      findings: state.findings,
+      reportText: state.reportText,
+      critique: state.critique,
+      interrupt: state.interrupt,
+      narration: state.narration,
+      metrics: state.metrics,
+      lastCheckpointId: state.lastCheckpointId,
+      savedAt: new Date().toISOString(),
+    };
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => saveRun(snapshot), 600);
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, [state]);
+
+  // On first mount, restore the most recent saved run so a reload picks up where it left off.
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    if (restoredRef.current) return;
+    restoredRef.current = true;
+    const runs = loadRuns();
+    if (runs.length > 0) hydrate(runs[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => () => abortRef.current?.abort(), []);
 
   return {
@@ -397,6 +478,7 @@ export function useResearchRun(topology: GraphTopology | undefined): ResearchRun
     resume,
     fork,
     cancel,
+    hydrate,
     isBusy: state.phase === "running",
   };
 }

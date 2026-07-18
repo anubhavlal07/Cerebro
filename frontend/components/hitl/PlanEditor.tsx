@@ -27,15 +27,21 @@ export function PlanEditor({
 
   if (!editing) {
     return (
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-2">
         {plan.map((sq, i) => (
           <div key={sq.id} className="field-value">
             <div className="flex items-baseline gap-2">
-              <span className="shrink-0 text-accent">{i + 1}.</span>
+              <span className="shrink-0 font-semibold text-accent">{i + 1}</span>
               <span className="flex-1 text-ink">{sq.question}</span>
-              <span className="shrink-0 text-ink-muted">{sq.specialist}</span>
+              <span className="shrink-0 rounded-[var(--radius-xs)] bg-surface-3 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.06em] text-ink-muted">
+                {sq.specialist}
+              </span>
             </div>
-            {sq.rationale ? <div className="mt-1 pl-5 text-ink-muted">{sq.rationale}</div> : null}
+            {sq.rationale ? (
+              <div className="mt-1.5 border-t border-border pl-4 pt-1.5 text-ink-muted">
+                {sq.rationale}
+              </div>
+            ) : null}
           </div>
         ))}
       </div>
@@ -45,15 +51,16 @@ export function PlanEditor({
   return (
     <div className="flex flex-col gap-3">
       {plan.map((sq, i) => (
-        <div key={sq.id} className="rounded-[var(--radius-sm)] border border-border bg-surface-2 p-2.5">
-          <div className="mb-1.5 flex items-center justify-between">
-            <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
-              sub-question {i + 1}
-            </span>
+        <div
+          key={sq.id}
+          className="rounded-[var(--radius-md)] border border-border bg-surface-2 p-2.5"
+        >
+          <div className="mb-2 flex items-center justify-between">
+            <span className="eyebrow">sub-question {i + 1}</span>
             <button
               type="button"
               onClick={() => remove(i)}
-              className="font-mono text-[11px] text-ink-muted hover:text-error"
+              className="font-mono text-[11px] text-ink-muted transition-colors hover:text-error"
             >
               remove
             </button>
@@ -70,14 +77,14 @@ export function PlanEditor({
             onChange={(e) => update(i, { rationale: e.target.value })}
             placeholder="rationale"
             aria-label={`Rationale ${i + 1}`}
-            className="field-value is-editing mb-1.5 w-full"
+            className="field-value is-editing mb-2 w-full"
           />
-          <label className="flex items-center gap-2 font-mono text-[11px] text-ink-muted">
+          <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
             specialist
             <select
               value={sq.specialist}
               onChange={(e) => update(i, { specialist: e.target.value as SubQuestion["specialist"] })}
-              className="rounded-[var(--radius-sm)] border border-border bg-surface px-2 py-1 text-ink"
+              className="rounded-[var(--radius-sm)] border border-border bg-surface px-2 py-1 font-mono text-[11px] normal-case tracking-normal text-ink"
             >
               {SPECIALISTS.map((s) => (
                 <option key={s} value={s}>

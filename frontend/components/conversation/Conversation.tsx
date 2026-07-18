@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { EmptyState } from "@/components/ui/EmptyState";
 import { Pill, type PillTone } from "@/components/ui/Pill";
 import { RegionHead } from "@/components/ui/RegionHead";
 import { reportDownloadUrl } from "@/lib/client";
@@ -63,14 +62,18 @@ export function Conversation({ run }: { run: ResearchRun }) {
 
       <div className="min-h-0 flex-1 overflow-auto p-3.5">
         {!hasRun ? (
-          <div className="mx-auto flex max-w-2xl flex-col gap-5 pt-6">
-            <EmptyState
-              eyebrow="No run yet"
-              title="Ask a question and the graph builds itself as agents pick up work."
-            >
-              Cerebro decomposes your question into a plan, dispatches specialists, drafts a cited
-              report, and pauses for your approval at each gate.
-            </EmptyState>
+          <div className="mx-auto flex min-h-full max-w-xl flex-col justify-center gap-8 py-10">
+            <div className="flex flex-col gap-4">
+              <span className="eyebrow">Deep research agent</span>
+              <h1 className="text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-4xl">
+                An instrument for thinking.
+              </h1>
+              <p className="max-w-[46ch] text-md leading-7 text-ink-muted">
+                Ask a question. Cerebro plans the work, sends a team of specialist agents to
+                gather evidence, and drafts a cited report — pausing for your approval at every
+                gate.
+              </p>
+            </div>
             <QuestionComposer
               onSubmit={run.start}
               busy={run.isBusy}

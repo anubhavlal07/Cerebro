@@ -84,13 +84,13 @@ export function Report({ reportText, isStreaming, metaLabel, onCite }: ReportPro
   );
 
   return (
-    <div className="rounded-[var(--radius-md)] border border-border bg-surface px-5 py-[18px]">
+    <div className="glass rounded-[var(--radius-lg)] border border-border px-6 py-6">
       {title ? (
-        <h1 className="report-prose mb-1 !text-[22px] font-semibold leading-7 tracking-[-0.01em]">
+        <h1 className="mb-2 font-serif text-2xl font-semibold leading-[var(--text-2xl--line-height)] tracking-[-0.01em] text-ink">
           {title}
         </h1>
       ) : null}
-      <div className="mb-3.5 font-mono text-[11px] text-ink-muted">{metaLabel}</div>
+      <div className="mb-4 font-mono text-[11px] tracking-[0.02em] text-ink-muted">{metaLabel}</div>
       <div className="report-prose">
         <Markdown remarkPlugins={[remarkGfm]} components={components}>
           {body}

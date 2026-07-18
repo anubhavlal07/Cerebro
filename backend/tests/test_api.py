@@ -63,3 +63,17 @@ async def test_health_reports_degraded_mode() -> None:
         health = (await client.get("/health")).json()
         assert health["status"] == "ok"
         assert health["degraded_mode"] is True
+
+
+async def test_meta_examples_samples_from_the_pool() -> None:
+    from cerebro.config import settings
+
+    pool = set(settings.example_questions)
+    async with _client() as client:
+        body = (await client.get("/meta/examples?count=4")).json()
+        assert len(body["questions"]) == 4
+        assert set(body["questions"]) <= pool
+        assert len(set(body["questions"])) == 4  # no duplicates within a draw
+
+        capped = (await client.get(f"/meta/examples?count={len(pool) + 10}")).json()
+        assert len(capped["questions"]) == len(pool)  # never more than the pool

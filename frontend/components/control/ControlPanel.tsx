@@ -60,9 +60,9 @@ export function ControlPanel({
           <button
             type="button"
             onClick={() => onSelectCheckpoint(null)}
-            className="self-start font-mono text-[11px] text-accent hover:underline"
+            className="inline-flex items-center gap-1 self-start font-mono text-[11px] text-accent transition-colors hover:text-accent-hover hover:underline"
           >
-            ← Back to live state
+            <span aria-hidden="true">←</span> Back to live state
           </button>
         ) : null}
 

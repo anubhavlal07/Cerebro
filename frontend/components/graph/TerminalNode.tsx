@@ -17,7 +17,10 @@ export function TerminalNode({ data }: NodeProps<TerminalNodeType>) {
       <Handle id="t" type="target" position={Position.Top} style={HANDLE_STYLE} isConnectable={false} />
       <span
         aria-hidden="true"
-        className={clsx("h-[7px] w-[7px] rounded-full", data.state === "done" ? "bg-done" : "bg-idle")}
+        className={clsx(
+          "h-[7px] w-[7px] rounded-full",
+          data.state === "done" ? "bg-done shadow-[0_0_0_3px_var(--done-tint)]" : "bg-idle",
+        )}
       />
       {data.label}
       <Handle id="b" type="source" position={Position.Bottom} style={HANDLE_STYLE} isConnectable={false} />

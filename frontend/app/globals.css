@@ -2,25 +2,44 @@
 @import "../design-system/tokens.css";
 @import "@xyflow/react/dist/style.css";
 
+/* Angle driver for the running-node signal sweep. */
+@property --sweep {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes sweep {
+  to { --sweep: 360deg; }
+}
+
 @layer components {
   .eyebrow {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 10.5px;
     line-height: 16px;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--ink-muted);
-    font-weight: 500;
+    color: var(--ink-faint);
+    font-weight: 600;
   }
+
+  /* A raised glass panel with a 1px top highlight — the instrument casing. */
+  .glass {
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 0 var(--glass-hi), var(--elevation-sm);
+  }
+
+  /* ---- Graph: instrument readout modules ------------------------------- */
 
   .graph-node {
     position: relative;
-    width: 156px;
+    width: 158px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    padding: 9px 10px;
-    box-shadow: var(--elevation-sm);
+    padding: 9px 11px;
+    box-shadow: inset 0 1px 0 0 var(--glass-hi), var(--elevation-sm);
     outline: none;
     transition:
       border-color var(--duration-base) var(--ease-standard),
@@ -29,7 +48,7 @@
   }
   .graph-node:hover,
   .graph-node:focus-visible {
-    box-shadow: var(--elevation-md);
+    box-shadow: inset 0 1px 0 0 var(--glass-hi), var(--elevation-md);
     transform: translateY(-1px);
   }
   .graph-node:focus-visible {
@@ -38,12 +57,16 @@
 
   .graph-node__gatebar {
     position: absolute;
-    left: 3px;
-    top: 8px;
-    bottom: 8px;
-    width: 3px;
+    left: 0;
+    top: 7px;
+    bottom: 7px;
+    width: 2.5px;
     border-radius: var(--radius-full);
-    background: color-mix(in oklab, var(--accent) 70%, transparent);
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--accent) 85%, transparent),
+      color-mix(in oklab, var(--accent) 45%, transparent)
+    );
     pointer-events: none;
   }
   .graph-node__dot {
@@ -52,12 +75,16 @@
     border-radius: var(--radius-full);
     flex: none;
     background: var(--idle);
+    transition: background var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
   }
   .graph-node__badge {
     margin-left: auto;
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 9.5px;
+    font-weight: 500;
     line-height: 14px;
+    letter-spacing: 0.02em;
     padding: 1px 6px;
     border-radius: var(--radius-full);
     white-space: nowrap;
@@ -65,7 +92,7 @@
 
   .graph-node.is-queued {
     border-style: dashed;
-    border-color: var(--idle);
+    border-color: var(--border-strong);
   }
   .graph-node.is-queued .graph-node__badge {
     color: var(--ink-muted);
@@ -73,23 +100,34 @@
   }
 
   .graph-node.is-running {
-    border-color: var(--running);
+    border-color: color-mix(in oklab, var(--running) 45%, var(--border));
   }
   .graph-node.is-running .graph-node__dot {
     background: var(--running);
+    box-shadow: 0 0 0 3px var(--running-tint), 0 0 8px 0 color-mix(in oklab, var(--running) 55%, transparent);
   }
   .graph-node.is-running .graph-node__badge {
     color: var(--running);
     background: var(--running-tint);
   }
+  /* Signal sweeps the module's border — a scanning instrument. */
   .graph-node.is-running::before {
     content: "";
     position: absolute;
-    inset: -4px;
-    border-radius: 12px;
-    border: 1.5px dashed var(--running);
-    opacity: 0.9;
-    animation: var(--animate-node-run);
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+      from var(--sweep),
+      transparent 0 60%,
+      color-mix(in oklab, var(--running) 92%, transparent) 82%,
+      transparent 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: sweep 1.6s linear infinite;
     pointer-events: none;
   }
 
@@ -100,6 +138,7 @@
   }
   .graph-node.is-interrupted .graph-node__dot {
     background: var(--interrupt);
+    box-shadow: 0 0 8px 0 color-mix(in oklab, var(--interrupt) 60%, transparent);
   }
   .graph-node.is-interrupted .graph-node__badge {
     color: var(--accent-fg);
@@ -107,11 +146,12 @@
   }
 
   .graph-node.is-done {
-    border-color: color-mix(in oklab, var(--done) 55%, var(--border));
+    border-color: color-mix(in oklab, var(--done) 50%, var(--border));
     animation: var(--animate-settle);
   }
   .graph-node.is-done .graph-node__dot {
     background: var(--done);
+    box-shadow: 0 0 0 3px var(--done-tint);
   }
   .graph-node.is-done .graph-node__badge {
     color: var(--done);
@@ -123,6 +163,7 @@
   }
   .graph-node.is-error .graph-node__dot {
     background: var(--error);
+    box-shadow: 0 0 0 3px var(--error-tint);
   }
   .graph-node.is-error .graph-node__badge {
     color: var(--error);
@@ -134,14 +175,15 @@
     align-items: center;
     gap: 7px;
     font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--ink-muted);
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: var(--radius-full);
-    padding: 4px 12px;
+    padding: 4px 13px;
   }
   .graph-terminal.is-done {
     color: var(--done);
@@ -149,8 +191,11 @@
     background: var(--done-tint);
   }
 
+  /* ---- HITL: the moment the instrument asks the operator ---------------- */
+
   .hitl-card {
     border: 1.5px solid var(--interrupt);
+    box-shadow: inset 0 1px 0 0 var(--glass-hi), var(--elevation-md);
     animation: var(--animate-interrupt);
   }
 
@@ -176,16 +221,18 @@
   .stream-caret {
     display: inline-block;
     width: 7px;
-    height: 16px;
+    height: 17px;
     margin-left: 2px;
+    border-radius: 1px;
     background: var(--accent);
-    vertical-align: -2px;
+    box-shadow: 0 0 8px 0 color-mix(in oklab, var(--accent) 55%, transparent);
+    vertical-align: -3px;
     animation: var(--animate-caret);
   }
 
   .skeleton {
     height: 12px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: linear-gradient(
       90deg,
       var(--surface-2) 25%,
@@ -196,83 +243,83 @@
     animation: var(--animate-shimmer);
   }
 
-  .json-key {
-    color: var(--accent);
-  }
-  .json-str {
-    color: var(--done);
-  }
-  .json-num {
-    color: var(--running);
-  }
-  .json-bool {
-    color: var(--running);
-  }
-  .json-punc {
-    color: var(--ink-muted);
-  }
+  /* ---- JSON state inspector -------------------------------------------- */
+
+  .json-key  { color: var(--accent); }
+  .json-str  { color: var(--done); }
+  .json-num  { color: var(--running); }
+  .json-bool { color: var(--running); }
+  .json-punc { color: var(--ink-faint); }
+
+  /* ---- The report, as a published document ------------------------------ */
 
   .report-prose {
     font-family: var(--font-serif);
     color: var(--ink);
   }
   .report-prose h1 {
-    font-size: var(--text-xl);
-    line-height: 1.75rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
     font-weight: 600;
     letter-spacing: -0.01em;
-    margin: 0 0 6px;
+    margin: 0 0 8px;
   }
   .report-prose h2 {
     font-family: var(--font-sans);
     font-size: var(--text-lg);
-    line-height: 1.75rem;
+    line-height: 1.6rem;
     font-weight: 600;
-    margin: 20px 0 8px;
+    letter-spacing: -0.01em;
+    margin: 24px 0 8px;
   }
   .report-prose h3 {
     font-family: var(--font-sans);
     font-size: var(--text-md);
     font-weight: 600;
-    margin: 16px 0 6px;
+    margin: 18px 0 6px;
   }
   .report-prose p {
     font-size: var(--text-md);
     line-height: 28px;
-    margin: 0 0 12px;
+    margin: 0 0 13px;
   }
   .report-prose ul,
   .report-prose ol {
     font-size: var(--text-md);
     line-height: 28px;
-    margin: 0 0 12px;
-    padding-left: 22px;
+    margin: 0 0 13px;
+    padding-left: 24px;
   }
-  .report-prose li {
-    margin-bottom: 4px;
-  }
-  .report-prose a {
-    color: var(--accent);
-    text-underline-offset: 2px;
-  }
-  .report-prose strong {
-    font-weight: 600;
+  .report-prose li { margin-bottom: 5px; }
+  .report-prose li::marker { color: var(--ink-faint); }
+  .report-prose a { color: var(--accent); text-underline-offset: 2px; }
+  .report-prose strong { font-weight: 600; }
+  .report-prose em { font-style: italic; }
+  .report-prose blockquote {
+    border-left: 2px solid color-mix(in oklab, var(--accent) 45%, var(--border));
+    margin: 0 0 13px;
+    padding: 2px 0 2px 16px;
+    color: var(--ink-muted);
+    font-style: italic;
   }
   .report-prose code {
     font-family: var(--font-mono);
     font-size: 13px;
     background: var(--surface-2);
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    padding: 1px 5px;
+    padding: 0.5px 5px;
   }
   .report-prose hr {
     border: 0;
     border-top: 1px solid var(--border);
-    margin: 18px 0;
+    margin: 20px 0;
   }
   .report-cite {
     font-family: var(--font-mono);
     font-size: 11px;
+    font-weight: 500;
     color: var(--accent);
     vertical-align: super;
     line-height: 0;
@@ -281,40 +328,36 @@
     background: none;
     border: none;
   }
-  .report-cite:hover {
-    text-decoration: underline;
-  }
+  .report-cite:hover { text-decoration: underline; }
+
+  /* ---- React Flow: the instrument canvas -------------------------------- */
 
   .rf-surface .react-flow__attribution {
     background: transparent;
     font-family: var(--font-mono);
     font-size: 9px;
   }
-  .rf-surface .react-flow__attribution a {
-    color: var(--ink-muted);
-  }
+  .rf-surface .react-flow__attribution a { color: var(--ink-faint); }
   .rf-surface .react-flow__controls {
     box-shadow: var(--elevation-sm);
     border-radius: var(--radius-sm);
     overflow: hidden;
     border: 1px solid var(--border);
+    background: var(--surface);
   }
   .rf-surface .react-flow__controls-button {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     color: var(--ink);
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
   }
-  .rf-surface .react-flow__controls-button:hover {
-    background: var(--surface-2);
-  }
-  .rf-surface .react-flow__controls-button svg {
-    fill: var(--ink-muted);
-  }
+  .rf-surface .react-flow__controls-button:hover { background: var(--surface-2); }
+  .rf-surface .react-flow__controls-button svg { fill: var(--ink-muted); }
 
+  /* Active edge = signal in transit. */
   .rf-surface .rf-edge-active .react-flow__edge-path {
-    filter: drop-shadow(0 0 3px color-mix(in oklab, var(--running) 55%, transparent));
+    filter: drop-shadow(0 0 4px color-mix(in oklab, var(--running) 60%, transparent));
   }
 
   .graph-loop-label {
@@ -325,15 +368,18 @@
     line-height: 1;
     letter-spacing: 0.04em;
     color: var(--ink-muted);
-    background: var(--surface);
+    background: color-mix(in oklab, var(--surface) 90%, transparent);
+    backdrop-filter: blur(3px);
     border: 1px solid var(--border);
     border-radius: var(--radius-full);
-    padding: 2px 6px;
+    padding: 2px 7px;
     white-space: nowrap;
   }
 
+  /* Run meter — a signal that flows while work is live. */
   .graph-progress {
-    height: 3px;
+    position: relative;
+    height: 2px;
     width: 100%;
     background: var(--surface-2);
     overflow: hidden;
@@ -345,46 +391,48 @@
     transition: width var(--duration-slow) var(--ease-out);
   }
   .graph-progress__fill[data-tone="running"] {
-    background: var(--running);
+    background-color: var(--running);
+    background-image: linear-gradient(
+      90deg,
+      transparent 0 8px,
+      color-mix(in oklab, #fff 30%, transparent) 8px 12px,
+      transparent 12px 24px
+    );
+    background-size: 24px 100%;
+    animation: var(--animate-signal);
   }
-  .graph-progress__fill[data-tone="interrupt"] {
-    background: var(--interrupt);
-  }
-  .graph-progress__fill[data-tone="done"] {
-    background: var(--done);
-  }
-  .graph-progress__fill[data-tone="error"] {
-    background: var(--error);
-  }
+  .graph-progress__fill[data-tone="interrupt"] { background: var(--interrupt); }
+  .graph-progress__fill[data-tone="done"] { background: var(--done); }
+  .graph-progress__fill[data-tone="error"] { background: var(--error); }
 
-  .graph-legend-panel {
-    margin: 8px !important;
-  }
+  /* ---- Graph legend ----------------------------------------------------- */
+
+  .graph-legend-panel { margin: 8px !important; }
   .graph-legend__toggle {
     font-family: var(--font-mono);
     font-size: 10px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--ink-muted);
-    background: var(--surface);
+    background: color-mix(in oklab, var(--surface) 90%, transparent);
+    backdrop-filter: blur(4px);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    padding: 3px 8px;
+    padding: 3px 9px;
     box-shadow: var(--elevation-sm);
     transition: color var(--duration-fast) var(--ease-standard);
   }
-  .graph-legend__toggle:hover {
-    color: var(--ink);
-  }
+  .graph-legend__toggle:hover { color: var(--ink); }
   .graph-legend {
     display: flex;
     flex-direction: column;
     gap: 5px;
-    background: color-mix(in oklab, var(--surface) 92%, transparent);
-    backdrop-filter: blur(4px);
+    background: color-mix(in oklab, var(--surface) 90%, transparent);
+    backdrop-filter: blur(6px);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    padding: 8px 10px;
-    box-shadow: var(--elevation-sm);
+    padding: 9px 11px;
+    box-shadow: var(--elevation-md);
   }
   .graph-legend__head {
     display: flex;
@@ -393,24 +441,17 @@
     gap: 12px;
     font-family: var(--font-mono);
     font-size: 9px;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: 1px;
+    color: var(--ink-faint);
+    margin-bottom: 2px;
   }
-  .graph-legend__head button {
-    color: var(--ink-muted);
-    font-size: 13px;
-    line-height: 1;
-    padding: 0 2px;
-  }
-  .graph-legend__head button:hover {
-    color: var(--ink);
-  }
+  .graph-legend__head button { color: var(--ink-muted); font-size: 13px; line-height: 1; padding: 0 2px; }
+  .graph-legend__head button:hover { color: var(--ink); }
   .graph-legend__row {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     font-family: var(--font-mono);
     font-size: 10px;
     line-height: 12px;
@@ -423,40 +464,37 @@
     flex: none;
     background: var(--idle);
   }
-  .graph-legend__dot[data-tone="running"] {
-    background: var(--running);
-  }
-  .graph-legend__dot[data-tone="interrupt"] {
-    background: var(--interrupt);
-  }
-  .graph-legend__dot[data-tone="done"] {
-    background: var(--done);
-  }
-  .graph-legend__dot[data-tone="error"] {
-    background: var(--error);
-  }
+  .graph-legend__dot[data-tone="running"]   { background: var(--running); }
+  .graph-legend__dot[data-tone="interrupt"] { background: var(--interrupt); }
+  .graph-legend__dot[data-tone="done"]      { background: var(--done); }
+  .graph-legend__dot[data-tone="error"]     { background: var(--error); }
   .graph-legend__bar {
-    width: 3px;
-    height: 10px;
+    width: 2.5px;
+    height: 11px;
     border-radius: var(--radius-full);
     flex: none;
-    background: color-mix(in oklab, var(--accent) 70%, transparent);
-    margin: 0 2px;
+    background: color-mix(in oklab, var(--accent) 75%, transparent);
+    margin: 0 3px;
   }
 }
 
+/* ---- Reduced motion: state stays legible without movement --------------- */
 @media (prefers-reduced-motion: reduce) {
   .graph-node.is-running::before {
+    -webkit-mask: none;
+    mask: none;
+    background: none;
+    inset: -3px;
+    padding: 0;
+    border: 1.5px dashed var(--running);
+    border-radius: 12px;
     animation: none;
-    border-style: dashed;
   }
   .graph-node.is-interrupted,
   .hitl-card {
     animation: none;
     box-shadow: 0 0 0 3px var(--ring), var(--elevation-md);
   }
-  .stream-caret {
-    animation: none;
-    opacity: 1;
-  }
+  .graph-progress__fill[data-tone="running"] { animation: none; }
+  .stream-caret { animation: none; opacity: 1; }
 }

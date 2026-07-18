@@ -50,17 +50,17 @@ export function DeleteDocumentDialog({
             <Button variant="secondary" onClick={onClose} disabled={isDeleting}>
               Cancel
             </Button>
-            <button
-              type="button"
+            <Button
+              variant="danger"
               onClick={onConfirm}
               disabled={isDeleting}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[color-mix(in_oklab,var(--error)_45%,var(--border))] bg-error-tint px-3 py-[7px] text-[13px] font-semibold text-error transition-colors hover:bg-[color-mix(in_oklab,var(--error)_18%,var(--surface))] disabled:cursor-not-allowed disabled:opacity-50"
+              className="gap-1.5"
             >
               {isDeleting ? (
                 <span className="h-[7px] w-[7px] rounded-full bg-error" aria-hidden="true" />
               ) : null}
               {isError ? "Try again" : "Remove"}
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}

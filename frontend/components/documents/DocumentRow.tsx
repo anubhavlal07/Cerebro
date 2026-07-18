@@ -45,12 +45,12 @@ export function DocumentRow({
       )}
     >
       <div className="flex items-start gap-2.5">
-        <span className="mt-0.5 flex-none rounded-[var(--radius-sm)] bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.04em] text-ink-muted">
+        <span className="mt-0.5 flex-none rounded-[var(--radius-xs)] border border-border bg-surface-3 px-1.5 py-0.5 font-mono text-[10px] font-medium tracking-[0.04em] text-ink-muted">
           {typeLabel}
         </span>
 
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm leading-5 text-ink" title={doc.filename}>
+          <div className="truncate text-sm font-medium leading-5 text-ink" title={doc.filename}>
             {doc.filename}
           </div>
 

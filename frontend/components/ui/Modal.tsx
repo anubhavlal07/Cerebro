@@ -34,7 +34,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[color-mix(in_oklab,var(--ink)_38%,transparent)] p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[color-mix(in_oklab,var(--canvas)_55%,transparent)] p-6 backdrop-blur-sm"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -45,11 +45,11 @@ export function Modal({
         aria-label={title}
         className={
           size === "sm"
-            ? "flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-lg"
-            : "flex h-[80vh] w-full max-w-4xl flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-lg"
+            ? "flex max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-lg [box-shadow:inset_0_1px_0_0_var(--glass-hi),var(--elevation-lg)]"
+            : "flex h-[80vh] w-full max-w-4xl flex-col overflow-hidden rounded-[var(--radius-xl)] border border-border bg-surface shadow-lg [box-shadow:inset_0_1px_0_0_var(--glass-hi),var(--elevation-lg)]"
         }
       >
-        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="flex items-center justify-between border-b border-border bg-[color-mix(in_oklab,var(--surface)_60%,var(--canvas))] px-4 py-3">
           <span className="eyebrow">{title}</span>
           <Button ref={closeRef} size="sm" variant="secondary" onClick={onClose}>
             Close

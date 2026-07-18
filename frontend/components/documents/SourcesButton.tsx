@@ -26,7 +26,7 @@ export function SourcesButton() {
         <span className="h-[7px] w-[7px] rounded-full bg-running" aria-hidden="true" />
       ) : null}
       <span>Sources</span>
-      <span className="rounded-full bg-surface-2 px-1.5 font-mono text-[11px] font-medium text-ink-muted">
+      <span className="inline-flex min-w-[18px] justify-center rounded-full bg-surface-2 px-1.5 font-mono text-[11px] font-medium leading-4 text-ink-muted">
         {count}
       </span>
     </Button>

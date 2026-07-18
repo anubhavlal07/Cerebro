@@ -71,15 +71,18 @@ export function HitlCard({
       ref={cardRef}
       className="hitl-card overflow-hidden rounded-[var(--radius-lg)] bg-surface shadow-md scroll-mt-3"
     >
-      <div className="px-3.5 pb-2.5 pt-3">
+      <div className="px-3.5 pb-3 pt-3">
         <div className="flex items-center gap-[7px]">
-          <span className="h-[7px] w-[7px] rounded-full bg-interrupt" aria-hidden="true" />
+          <span
+            className="h-[7px] w-[7px] rounded-full bg-interrupt shadow-[0_0_8px_0_color-mix(in_oklab,var(--interrupt)_60%,transparent)]"
+            aria-hidden="true"
+          />
           <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.09em] text-accent">
             needs you
           </span>
           <span className="ml-auto font-mono text-[11px] text-ink-muted">{idLine}</span>
         </div>
-        <h3 className="mb-0.5 mt-2 text-[15px] font-semibold tracking-[-0.01em] text-ink">
+        <h3 className="mb-1 mt-2.5 text-lg font-semibold leading-tight tracking-[-0.01em] text-ink">
           {copy.title}
         </h3>
         <p className="text-[13px] leading-5 text-ink-muted">{copy.why}</p>

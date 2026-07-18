@@ -269,6 +269,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/meta/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Example Questions
+         * @description A fresh, randomly-sampled set of starter questions for the composer.
+         *
+         *     Sampled per request from ``settings.example_questions`` so the composer's
+         *     "Try one" prompts differ each visit.
+         */
+        get: operations["example_questions_meta_examples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meta/graph": {
         parameters: {
             query?: never;
@@ -420,6 +443,14 @@ export interface components {
             /** Message */
             message: string;
         };
+        /**
+         * ExampleQuestions
+         * @description A freshly-sampled set of starter questions for the composer.
+         */
+        ExampleQuestions: {
+            /** Questions */
+            questions?: string[];
+        };
         /** FindingEvent */
         FindingEvent: {
             /**
@@ -565,9 +596,6 @@ export interface components {
         /**
          * MetricsEvent
          * @description Per-run token usage, estimated cost, and latency.
-         *
-         *     Emitted incrementally on node transitions (a live cost meter) and once more when
-         *     the run segment finishes or pauses. See :mod:`cerebro.observability`.
          */
         MetricsEvent: {
             /**
@@ -610,9 +638,6 @@ export interface components {
         /**
          * ResumeRequest
          * @description A human decision that resumes an interrupted run.
-         *
-         *     ``plan``/``draft`` carry the *edited* state for edit-and-approve; they are folded
-         *     back into the graph via ``Command(resume=...)``.
          */
         ResumeRequest: {
             /**
@@ -630,11 +655,6 @@ export interface components {
         /**
          * RunMetrics
          * @description Per-run token usage, estimated cost, and latency.
-         *
-         *     ``estimated`` is True whenever any figure was approximated rather than read from a
-         *     provider's ``usage_metadata`` — always the case in offline mock mode, so the UI can
-         *     label the numbers "estimated (mock)". ``latency_ms`` is the run segment's total
-         *     wall-clock; per-node ``latency_ms`` is the summed wall-clock of that node's LLM calls.
          */
         RunMetrics: {
             /**
@@ -1252,6 +1272,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": (components["schemas"]["RunStartedEvent"] | components["schemas"]["NodeEvent"] | components["schemas"]["NodeStatusEvent"] | components["schemas"]["FindingEvent"] | components["schemas"]["TokenEvent"] | components["schemas"]["CritiqueEvent"] | components["schemas"]["InterruptEvent"] | components["schemas"]["MetricsEvent"] | components["schemas"]["StateEvent"] | components["schemas"]["DocumentStatusEvent"] | components["schemas"]["DoneEvent"] | components["schemas"]["ErrorEvent"])[];
+                };
+            };
+        };
+    };
+    example_questions_meta_examples_get: {
+        parameters: {
+            query?: {
+                count?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExampleQuestions"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

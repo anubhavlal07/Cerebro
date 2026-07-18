@@ -117,15 +117,17 @@ function decorate(edge: Edge, states: NodeStateMap): Edge {
   const stroke = active
     ? "var(--running)"
     : isBack
-      ? "color-mix(in oklab, var(--ink-muted) 45%, transparent)"
-      : "color-mix(in oklab, var(--ink-muted) 32%, var(--border))";
+      ? "color-mix(in oklab, var(--ink-muted) 42%, transparent)"
+      : "color-mix(in oklab, var(--ink-muted) 26%, var(--border))";
   return {
     ...edge,
     animated: active,
     className: active ? "rf-edge-active" : undefined,
     style: {
+      // Active = signal in transit (thick amber, flows + glows via .rf-edge-active);
+      // back = muted dashed return bus; idle = faint hairline.
       stroke,
-      strokeWidth: active ? 2 : 1.5,
+      strokeWidth: active ? 2.25 : isBack ? 1.5 : 1.25,
       strokeDasharray: isBack ? "5 4" : undefined,
     },
     markerEnd: {
@@ -260,7 +262,9 @@ export function GraphView({
       preventScrolling={interactive}
       proOptions={{ hideAttribution: false }}
     >
-      <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="color-mix(in oklab, var(--ink) 8%, transparent)" />
+      {/* Calibration graticule — plotting glass, not a dot field. Minor grid over a thicker major grid. */}
+      <Background id="grid-minor" variant={BackgroundVariant.Lines} gap={16} lineWidth={0.5} color="var(--grid-fine)" />
+      <Background id="grid-major" variant={BackgroundVariant.Lines} gap={80} lineWidth={1} color="var(--grid)" />
       {showControls ? <Controls showInteractive={false} /> : null}
       {showLegend ? (
         <Panel position="top-left" className="graph-legend-panel">

@@ -76,7 +76,7 @@ export function GraphPanel({ topology, layout, nodeStates, nodeMessages, hasRun 
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="absolute right-2.5 top-2.5 z-10 rounded-[var(--radius-sm)] border border-border bg-surface px-2.5 py-1 font-mono text-[11px] text-ink-muted shadow-sm transition-colors hover:bg-surface-2 hover:text-ink"
+              className="absolute right-2.5 top-2.5 z-10 rounded-[var(--radius-sm)] border border-border bg-surface px-2.5 py-1 font-mono text-[11px] tracking-[0.02em] text-ink-muted shadow-sm transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-ink"
             >
               Expand topology
             </button>

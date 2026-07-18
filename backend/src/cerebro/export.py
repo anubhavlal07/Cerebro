@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import io
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
 from docx import Document
@@ -122,6 +122,26 @@ def to_pdf(title: str, markdown: str) -> bytes:
             line(block.text, size=11, gap=1.5)
 
     return bytes(pdf.output())
+
+
+def sources_markdown(findings: Sequence[Mapping[str, object]]) -> str:
+    """A numbered "## Sources" section built from the run's findings.
+
+    Numbering matches the inline ``[n]`` citations in the report body (findings order).
+    Appended to the report before export so PDF/Word downloads carry their sources.
+    """
+    if not findings:
+        return ""
+    lines = ["", "## Sources", ""]
+    for i, f in enumerate(findings, start=1):
+        title = str(f.get("title") or f.get("claim") or "Untitled source")
+        if str(f.get("source_type") or "") == "corpus":
+            locator = f.get("locator")
+            where = f"your document · {locator}" if locator else "your document"
+        else:
+            where = str(f.get("source") or "")
+        lines.append(f"[{i}] {title} — {where}" if where else f"[{i}] {title}")
+    return "\n".join(lines)
 
 
 def slugify(text: str) -> str:

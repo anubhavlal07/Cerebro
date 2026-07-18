@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import io
+
 import httpx
+from docx import Document
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
@@ -12,6 +15,22 @@ from cerebro.api.main import create_app
 from cerebro.graph.build import compile_graph
 
 _MD = "# Title\n\n**Summary.** A grounded claim [1].\n\n## Section\n\n- point one\n- point two\n\n[1] Src — http://x\n"
+
+
+def _docx_text(content: bytes) -> str:
+    return "\n".join(p.text for p in Document(io.BytesIO(content)).paragraphs)
+
+
+def test_sources_markdown_numbers_findings() -> None:
+    findings = [
+        {"title": "A paper", "source": "https://x.org/a", "source_type": "academic"},
+        {"title": "My doc", "source": "doc://d#chunk=2", "source_type": "corpus", "locator": "p.3"},
+    ]
+    md = export.sources_markdown(findings)
+    assert "## Sources" in md
+    assert "[1] A paper — https://x.org/a" in md
+    assert "[2] My doc — your document · p.3" in md
+    assert export.sources_markdown([]) == ""
 
 
 def test_exporters_produce_valid_files() -> None:
@@ -45,3 +64,8 @@ async def test_report_download_endpoints() -> None:
         assert docx.status_code == 200
         assert docx.content[:2] == b"PK"
         assert docx.headers["content-type"].startswith("application/vnd.openxml")
+
+        # The download carries its sources: a "Sources" section with source URLs.
+        text = _docx_text(docx.content)
+        assert "Sources" in text
+        assert "http" in text

@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Pill } from "@/components/ui/Pill";
 
 import { JsonView } from "./JsonView";
@@ -13,22 +14,26 @@ export function StateInspector({
   live: boolean;
   note?: string;
 }) {
+  if (!value) {
+    return (
+      <div className="glass rounded-[var(--radius-lg)] border border-border p-3.5">
+        <EmptyState eyebrow="State" title="No state yet">
+          Start a run and the graph&rsquo;s channels resolve here, live.
+        </EmptyState>
+      </div>
+    );
+  }
+
   return (
-    <div className="overflow-hidden rounded-[var(--radius-md)] border border-border bg-surface">
+    <div className="glass overflow-hidden rounded-[var(--radius-lg)] border border-border">
       <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-        <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">State</span>
+        <span className="eyebrow">State</span>
         {note ? <span className="font-mono text-[11px] text-ink-muted">{note}</span> : null}
         <span className="ml-auto">
           <Pill tone={live ? "running" : "idle"}>{live ? "live" : "static"}</Pill>
         </span>
       </div>
-      {value ? (
-        <JsonView value={value} />
-      ) : (
-        <p className="px-3 py-4 font-mono text-[11px] text-ink-muted">
-          No state yet. Start a run to watch the graph channels resolve here.
-        </p>
-      )}
+      <JsonView value={value} />
     </div>
   );
 }

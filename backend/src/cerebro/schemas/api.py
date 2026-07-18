@@ -166,3 +166,9 @@ class GraphEdge(BaseModel):
 class GraphTopology(BaseModel):
     nodes: list[GraphNode] = Field(default_factory=list)
     edges: list[GraphEdge] = Field(default_factory=list)
+
+
+class ExampleQuestions(BaseModel):
+    """A freshly-sampled set of starter questions for the composer."""
+
+    questions: list[str] = Field(default_factory=list)

@@ -102,7 +102,7 @@ export function SourceScope({
       </button>
 
       {open ? (
-        <div className="absolute bottom-full left-0 z-30 mb-1 w-64 rounded-[var(--radius-md)] border border-border bg-surface p-1.5 shadow-lg max-lg:fixed max-lg:inset-x-3 max-lg:bottom-3 max-lg:top-auto max-lg:mb-0 max-lg:w-auto">
+        <div className="absolute bottom-full left-0 z-30 mb-1 w-64 rounded-[var(--radius-md)] border border-border bg-surface p-1.5 shadow-lg [box-shadow:inset_0_1px_0_0_var(--glass-hi),var(--elevation-lg)] max-lg:fixed max-lg:inset-x-3 max-lg:bottom-3 max-lg:top-auto max-lg:mb-0 max-lg:w-auto">
           <fieldset className="flex flex-col gap-0.5" aria-label="Research scope">
             {OPTIONS.map((opt) => {
               const disabled = opt.needsDocs && !hasReady;
