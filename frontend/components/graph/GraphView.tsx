@@ -34,7 +34,7 @@ type AppNode = StageNodeType | TerminalNodeType;
 const nodeTypes = { stage: StageNode, terminal: TerminalNode };
 const edgeTypes = { loop: LoopEdge };
 
-const NODE_HALF_W = 78;
+const NODE_HALF_W = 90;
 
 interface GraphViewProps {
   topology: GraphTopology;

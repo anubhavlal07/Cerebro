@@ -34,7 +34,7 @@
 
   .graph-node {
     position: relative;
-    width: 158px;
+    width: 180px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -189,6 +189,47 @@
     color: var(--done);
     border-color: color-mix(in oklab, var(--done) 45%, var(--border));
     background: var(--done-tint);
+  }
+
+  /* Per-node hover tooltip (React Flow NodeToolbar) */
+  .graph-tooltip {
+    max-width: 250px;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 1px 0 0 var(--glass-hi), var(--elevation-lg);
+    padding: 9px 11px;
+  }
+  .graph-tooltip__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .graph-tooltip__tag {
+    margin-left: auto;
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--interrupt-tint);
+    border-radius: var(--radius-full);
+    padding: 1px 6px;
+  }
+  .graph-tooltip__body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    line-height: 16px;
+    color: var(--ink-muted);
   }
 
   /* ---- HITL: the moment the instrument asks the operator ---------------- */

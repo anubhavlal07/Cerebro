@@ -3,9 +3,12 @@
 A personal **deep-research agent** built on **LangGraph** — and a teaching reference for
 *Multi-Agent Architectures & Human-in-the-Loop with LangGraph*. Give Cerebro a research
 question; it plans the work, dispatches a hierarchical team of specialist agents to gather
-evidence, drafts a cited report, self-critiques, and **pauses at meaningful decision points
-for your approval**. Every run is checkpointed, so you can inspect history, edit past state,
-and fork a new branch from any point.
+evidence (web, academic, and your own documents), drafts a **cited, research-paper-style
+report**, self-critiques in a bounded loop, and **pauses at three approval gates** for your
+call. Every run is checkpointed, so you can inspect history, edit past state, and **fork** a new
+branch from any point.
+
+![Cerebro workspace](docs/screenshots/01-empty.png)
 
 It is designed to make four LangGraph concepts **individually visible**:
 
@@ -14,9 +17,32 @@ It is designed to make four LangGraph concepts **individually visible**:
 3. **HITL approval gates** — real `interrupt()` / `Command(resume=...)` pauses with *editable* state at three points (plan, draft, final).
 4. **Time-travel / checkpointing** — inspect the checkpoint history, edit a past checkpoint, and **fork** a divergent branch.
 
-> Runs **fully offline with no API keys** — a deterministic mock model + mock search drive the
-> entire loop (including real token streaming), so you can demo it anywhere. Add a provider key
-> to switch to live models and web search, with zero code changes.
+> Runs **fully offline with no API keys** — a deterministic mock model + mock search/embeddings
+> drive the entire loop (including real token streaming), so you can demo it anywhere. Add a
+> provider key to switch to live models, web search, and vector retrieval, with zero code changes.
+
+## Capabilities
+
+- **Multi-agent research graph** — the `StateGraph` is the single source of truth:
+  `planner → plan_gate → research_team (subgraph) → synthesizer → draft_gate → critic (bounded
+  revise loop) → finalize → END`. The FastAPI layer only streams graph events; React only renders them.
+- **Document RAG over your own corpus** — upload PDF / DOCX / TXT / MD → **async ingestion**
+  (extract → chunk → embed → store) → **hybrid retrieval** (pgvector HNSW + Postgres full-text
+  search, fused with Reciprocal Rank Fusion) exposed as a third `corpus` specialist. Findings
+  carry a page/section locator, so the report can cite *"your document · p.N"*. Works in-memory
+  with a deterministic mock embedder; **pgvector activates when `DATABASE_URL` is set**.
+- **Research-paper-style reports** — abstract, background, thematic synthesis, discussion,
+  limitations, and conclusion, with inline `[n]` citations. **Export to PDF or Word**, sources
+  included.
+- **Evaluation harness** (`cerebro-eval`) — structural metrics (citation validity, grounding
+  coverage, plan quality, retrieval recall@k) + optional LLM-judge faithfulness. Runs hermetically
+  offline and **gates CI**.
+- **Per-run observability** — token / cost / latency streamed over SSE and shown in a live meter,
+  cumulative across gates. Optional LangSmith tracing via `LANGCHAIN_*`.
+- **Local run history** — every run autosaves to the browser; reopen, review, or clear past runs
+  from a history drawer, even after a reload.
+- **Typed end-to-end contract** — one source of truth: Pydantic → OpenAPI → generated TypeScript
+  (`frontend/lib/api-types.ts`); a CI check guards drift.
 
 ## Architecture
 
@@ -27,10 +53,11 @@ graph/            the StateGraph (source of truth)       app/            the res
   planner ─▶ plan_gate ─▶ research_team (subgraph)       components/
              (HITL #1)      lead ─Send▶ web_search          graph/       live React Flow topology
                                        academic             conversation/ question + streamed report
-                            reduce                          hitl/        editable approval cards
-  ─▶ synthesizer ─▶ draft_gate (HITL #2)                    inspector/   live state (monospace)
-  ─▶ critic ⇄ (bounded revise loop)                         timeline/    checkpoints + "fork from here"
-  ─▶ finalize (HITL #3) ─▶ END                           lib/            typed client + SSE + generated types
+                                       corpus (RAG)         hitl/        editable approval cards
+                            reduce                          inspector/   live state + metrics meter
+  ─▶ synthesizer ─▶ draft_gate (HITL #2)                    timeline/    checkpoints + "fork from here"
+  ─▶ critic ⇄ (bounded revise loop)                         documents/   corpus upload + sources drawer
+  ─▶ finalize (HITL #3) ─▶ END                            lib/            typed client + SSE + generated types
 ```
 
 The compiled graph topology (also rendered to `backend/docs/graph.png`):
@@ -59,17 +86,18 @@ graph events and relays human decisions; the React layer only renders them.
 
 | | |
 |---|---|
-| **Backend** | Python 3.12, FastAPI (async), LangGraph 1.2, LangChain 1.x, SSE via `sse-starlette`, `AsyncSqliteSaver` checkpointer (Postgres-swappable), `structlog`, Pydantic |
+| **Backend** | Python 3.12, FastAPI (async), LangGraph, LangChain, SSE via `sse-starlette`, `AsyncSqliteSaver` checkpointer (Postgres-swappable), pgvector for the corpus, `structlog`, Pydantic |
 | **Frontend** | Next.js 16 (App Router), React 19, TypeScript (strict), TanStack Query, React Flow (`@xyflow/react`), Tailwind CSS v4 (tokenized theme), `next-themes` |
-| **Models** | Provider-agnostic `get_model(role)` — Google Gemini or Anthropic Claude by env, else a deterministic offline mock. Stronger tier for planner/critic, faster tier for workers. |
-| **Search** | `SearchTool` interface — Tavily (web) + arXiv (academic), each with a no-network mock fallback. |
-| **Contract** | One source of truth: Pydantic models → OpenAPI → generated TypeScript (`frontend/lib/api-types.ts`). |
+| **Models** | Provider-agnostic `get_model(role)` / `get_embedder()` — Google Gemini or Anthropic Claude by env key, else a deterministic offline mock. Stronger tier for planner/critic, faster tier for workers. |
+| **Search / retrieval** | `SearchTool` interface — Tavily (web) + arXiv (academic) + corpus retrieval (pgvector HNSW + Postgres FTS, fused via RRF), each with a no-network mock fallback. |
+| **Evaluation** | `cerebro-eval` — offline structural metrics + optional LLM judge, gating CI. |
+| **Contract** | Pydantic models → OpenAPI → generated TypeScript (`frontend/lib/api-types.ts`). |
 
 ## Quick start
 
-> **First time here?** Follow the detailed, step‑by‑step **[Getting Started guide](GETTING_STARTED.md)** —
-> it covers install, running, and exactly how to approve/edit/reject at each human‑in‑the‑loop gate.
-> For a non‑technical overview, open the **[intro slide deck](docs/presentation.html)** (docs/presentation.html).
+> **First time here?** Follow the step-by-step **[Getting Started guide](GETTING_STARTED.md)** —
+> install, run, and exactly how to approve / edit / reject at each human-in-the-loop gate.
+> For a non-technical overview, open the **[intro slide deck](docs/presentation.html)**.
 
 ### Option A — Docker (one command)
 
@@ -78,14 +106,14 @@ docker compose up --build
 # frontend → http://localhost:3000   backend → http://localhost:8000
 ```
 
-Runs in offline mock mode by default. To use live models/search, create a root `.env` with any of
-`GOOGLE_API_KEY`, `ANTHROPIC_API_KEY`, `TAVILY_API_KEY` before starting.
+Runs in offline mock mode by default. To use live models / search, create a root `.env` with any of
+`GOOGLE_API_KEY`, `ANTHROPIC_API_KEY`, `TAVILY_API_KEY` (and `DATABASE_URL` for pgvector) first.
 
 ### Option B — Local dev
 
 **One command (both services):** from the project root, run **`python dev.py`** — it starts the
-backend and frontend together, prefixes each one's logs, and stops both on Ctrl+C. (Needs `uv` and
-Node installed; see below.) Prefer separate terminals? Use the two blocks below instead.
+backend and frontend together, prefixes each one's logs, and stops both on Ctrl+C. Prefer separate
+terminals? Use the two blocks below.
 
 **Backend** (needs [uv](https://docs.astral.sh/uv/)):
 
@@ -104,8 +132,7 @@ npm install
 npm run dev                      # http://localhost:3000
 ```
 
-The frontend reads the backend URL from `NEXT_PUBLIC_API_BASE_URL` (default `http://127.0.0.1:8000`;
-see `.env.local.example`).
+The frontend reads the backend URL from `NEXT_PUBLIC_API_BASE_URL` (default `http://127.0.0.1:8000`).
 
 ### Adding keys
 
@@ -113,20 +140,31 @@ Whichever key is present is used, in priority **Google (Gemini) → Anthropic (C
 
 ```bash
 # backend/.env
-GOOGLE_API_KEY=...        # gemini-2.5-pro (planner/critic) + gemini-2.5-flash (workers)
+GOOGLE_API_KEY=...        # gemini-2.5-pro (planner/critic) + gemini-2.5-flash (workers) + embeddings
 # or
-ANTHROPIC_API_KEY=...     # claude-sonnet-4-5 / claude-haiku-4-5
+ANTHROPIC_API_KEY=...     # claude-sonnet-5 / claude-haiku-4-5
 TAVILY_API_KEY=...        # live web search (else mock)
+DATABASE_URL=...          # pgvector Postgres for the corpus (else in-memory + mock embedder)
 ```
 
 ## Using it
+
+Ask a question → pause at the **plan gate** and edit the sub-questions → watch the hierarchical
+team fan out on the live graph → review / edit the **draft** → see the **critic loop** → approve
+the **final report** → export it to **PDF / Word** (sources included), or open the **checkpoint
+timeline** and **fork** a different branch from an earlier state.
+
+| Plan gate (HITL) | Streaming report + graph |
+|---|---|
+| ![Plan gate](docs/screenshots/02-plan-gate.png) | ![Draft report](docs/screenshots/03-draft-gate.png) |
 
 ### The CLI (no web layer)
 
 ```bash
 cd backend
-uv run cerebro "Is intermittent fasting actually good for you?"             # answer gates from stdin
-uv run cerebro --auto "Do electric cars really help the environment?"        # auto-approve every gate
+uv run cerebro "Is intermittent fasting actually good for you?"        # answer gates from stdin
+uv run cerebro --auto "Do electric cars really help the environment?"   # auto-approve every gate
+uv run cerebro-eval                                                     # run the eval harness
 ```
 
 ### The HTTP API (SSE)
@@ -134,20 +172,17 @@ uv run cerebro --auto "Do electric cars really help the environment?"        # a
 | Method | Path | Purpose |
 |---|---|---|
 | `POST` | `/threads` | create a research session → `{thread_id}` |
-| `POST` | `/threads/{id}/runs` | start a run — **streams** node transitions, findings, report tokens, and `interrupt` events |
+| `POST` | `/threads/{id}/runs` | start a run — **streams** node transitions, findings, report tokens, metrics, and `interrupt` events |
 | `POST` | `/threads/{id}/resume` | resume from an interrupt with a decision (+ edited plan/draft) |
 | `GET`  | `/threads/{id}/state` | current graph state |
 | `GET`  | `/threads/{id}/history` | checkpoint history (time-travel timeline) |
 | `POST` | `/threads/{id}/fork` | edit a past checkpoint and branch a new run |
+| `GET`  | `/threads/{id}/report.pdf` · `report.docx` | download the report (sources included) |
+| `GET`, `POST`, `DELETE` | `/documents` … | upload / list / delete corpus documents |
 | `GET`  | `/meta/graph` | the real node/edge topology (for the graph view) |
+| `GET`  | `/meta/examples` | a fresh, randomly-sampled set of starter questions |
 
 Interactive docs at `http://127.0.0.1:8000/docs`.
-
-### The live-demo script (what it's optimized for)
-
-Run a question → pause at the **plan gate** and edit it → watch the hierarchical team fan out on the
-graph → review/edit the **draft** → see the **critic loop** → approve the **final report** → open the
-**checkpoint timeline** and **fork** a different branch from an earlier state.
 
 ## Development
 
@@ -156,14 +191,17 @@ graph → review/edit the **draft** → see the **critic loop** → approve the 
 cd backend
 uv run ruff check src && uv run ruff format --check src   # lint + format
 uv run mypy src                                           # strict type check
-uv run pytest                                             # tests (interrupt→resume, fork, transitions)
-uv run python scripts/render_graph.py                     # regenerate docs/graph.png + .mmd
+uv run pytest                                             # tests (interrupt→resume, fork, RAG, export, evals)
+uv run cerebro-eval                                       # eval harness (gates CI)
+uv run python scripts/dump_openapi.py                     # regenerate OpenAPI after any Pydantic change
+uv run python scripts/render_graph.py                     # regenerate backend/docs/graph.png + .mmd
 
 # Frontend
 cd frontend
 npm run gen:api      # regenerate lib/api-types.ts from the backend OpenAPI
 npx tsc --noEmit     # type check
 npm run build        # production build
+npx jest             # component + storage tests
 ```
 
 ## Project layout
@@ -173,25 +211,30 @@ backend/
   src/cerebro/
     config.py         typed settings singleton (pydantic-settings)
     models.py         get_model(role) + offline FakeStreamingChatModel
-    graph/            state, nodes, gates, research_team subgraph, build, checkpointer
-    tools/            SearchTool (Tavily + mock), arXiv (+ mock)
-    schemas/          Pydantic API + SSE-event models (the wire contract)
-    api/              FastAPI app, SSE stream mapping, routes
+    embeddings.py     get_embedder() + deterministic MockEmbedder
+    observability.py  per-run token/cost/latency accounting (SSE run_metrics)
+    graph/            state, nodes, gates, research_team subgraph, reasoning, build, checkpointer
+    corpus/           CorpusStore (in-memory + pgvector), hybrid retrieval + RRF, chunker, schema.sql
+    ingestion/        extract / chunk / embed pipeline + in-process queue worker
+    tools/            SearchTool (Tavily + mock), arXiv, corpus retrieval
+    schemas/          Pydantic API + SSE-event + document models (the wire contract)
+    api/              FastAPI app, SSE mapping, routes (threads / runs / documents), export
+    evals/            cerebro-eval harness: dataset, metrics, judge, runner, CI report
     cli.py            end-to-end CLI driver
-  scripts/render_graph.py
+  scripts/            dump_openapi.py, render_graph.py
   tests/              pytest suite
 frontend/
   app/                workspace, layout, providers, globals
-  components/         graph / conversation / hitl / inspector / timeline / ui
-  lib/                typed client, SSE parser, query hooks, generated types
-  design-system/      DESIGN.md + tokens.css + preview.html
+  components/         graph / conversation / hitl / inspector / timeline / documents / history / ui
+  lib/                typed client, SSE parser, query hooks, localStorage run store, generated types
+  design-system/      DESIGN.md + tokens.css
 docker-compose.yml        zero-key local demo
 docker-compose.prod.yml   hardened production stack (pgvector + Postgres checkpointer)
 ```
 
 ## Deployment
 
-Full walkthrough: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. Nothing deploys automatically -
+Full walkthrough: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. Nothing deploys automatically —
 every step needs your own cloud accounts and is confirmation-gated.
 
 **Recommended topology**
@@ -207,32 +250,37 @@ Browser --HTTPS/SSE--> Cloudflare Pages (static Next.js export, client SPA)
                  pgvector Postgres  (checkpointer + corpus vectors)
 ```
 
-- **Frontend -> Cloudflare Pages.** The web app is a pure client SPA (no SSR / route handlers /
-  middleware), so it ships as a static export (`output: export` -> `./out`). No Cloudflare adapter
-  needed. (If server-side Next features are added later, move to **OpenNext on Workers** - the
-  current Cloudflare-recommended path; `@cloudflare/next-on-pages` is deprecated.)
-- **Backend -> a container host, not a Worker.** FastAPI + LangGraph + long-lived SSE + a Postgres
-  connection pool is a container workload. Recommended default: **Fly.io** ([`backend/fly.toml`](backend/fly.toml));
+- **Frontend → Cloudflare Pages.** The web app is a pure client SPA, so it ships as a static export
+  (`output: export` → `./out`). No Cloudflare adapter needed.
+- **Backend → a container host, not a Worker.** FastAPI + LangGraph + long-lived SSE + a Postgres
+  pool is a container workload. Recommended default: **Fly.io** ([`backend/fly.toml`](backend/fly.toml));
   Render / Railway work too. The same `backend/Dockerfile` runs everywhere.
 - **Database:** one pgvector Postgres serves both the LangGraph checkpointer (`POSTGRES_DSN`) and
   the corpus vector store (`DATABASE_URL`).
 - **Offline demo survives deployment:** with no provider keys the live site still runs the
-  deterministic mock model + mock search end to end.
+  deterministic mock model + mock search/embeddings end to end.
 
-**Build/deploy artifacts:** hardened multi-stage [`backend/Dockerfile`](backend/Dockerfile) (non-root,
-`/health` healthcheck, Postgres extra) and [`frontend/Dockerfile`](frontend/Dockerfile) (Next
-standalone, non-root); [`docker-compose.prod.yml`](docker-compose.prod.yml) for a self-hosted box;
+Build/deploy artifacts: hardened multi-stage [`backend/Dockerfile`](backend/Dockerfile) and
+[`frontend/Dockerfile`](frontend/Dockerfile); [`docker-compose.prod.yml`](docker-compose.prod.yml);
 [`frontend/wrangler.toml`](frontend/wrangler.toml) for Pages; and a **manual** (`workflow_dispatch`)
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Required credentials and the exact
-go-live checklist are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Credentials and the go-live checklist
+are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Notes
 
 - **Persistence:** SQLite by default (`AsyncSqliteSaver`). Set `CHECKPOINTER=postgres` + `POSTGRES_DSN`
-  (install the `postgres` extra: `uv sync --extra postgres`) to swap in Postgres without touching graph code.
-  `CHECKPOINTER=memory` is used for tests.
-- **Observability:** structured logs (human-readable locally, JSON in prod). Optional LangSmith tracing
-  via the standard `LANGCHAIN_*` environment variables.
-- **Streaming:** SSE is consumed with `fetch` + a `ReadableStream` reader (POST streams; `EventSource`
-  is GET-only). Report tokens and findings stream over LangGraph's `custom` channel; node transitions
-  and interrupts over `updates`.
+  (install the `postgres` extra: `uv sync --extra postgres`) to swap in Postgres without touching graph
+  code. `CHECKPOINTER=memory` is used for tests.
+- **Corpus:** in-memory store + deterministic mock embedder with zero keys; set `DATABASE_URL` to
+  activate pgvector (HNSW index) with Postgres full-text search fused via RRF.
+- **Streaming:** SSE is consumed with `fetch` + a `ReadableStream` reader (POST streams). Report
+  tokens, findings, and metrics stream over LangGraph's `custom` channel; node transitions and
+  interrupts over `updates`.
+- **Observability:** structured logs (human-readable locally, JSON in prod), a live per-run
+  token/cost/latency meter, and optional LangSmith tracing via the standard `LANGCHAIN_*` variables.
+
+## Theme
+
+Light and dark are both hand-tuned.
+
+![Dark mode](docs/screenshots/06-dark.png)

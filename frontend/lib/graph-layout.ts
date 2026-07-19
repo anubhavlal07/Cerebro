@@ -17,8 +17,8 @@ export interface LayoutResult {
 }
 
 const ROW_GAP = 74;
-const COL_GAP = 184;
-const NODE_W = 156;
+const COL_GAP = 208;
+const NODE_W = 180;
 const PAD_Y = 16;
 
 const edgeKey = (s: string, t: string): string => `${s}->${t}`;

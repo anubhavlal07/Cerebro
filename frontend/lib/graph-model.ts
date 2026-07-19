@@ -37,6 +37,26 @@ const NODE_ROLES: Record<string, string> = {
 export const nodeTitle = (id: string): string => NODE_TITLES[id] ?? prettify(id);
 export const nodeRole = (id: string): string => NODE_ROLES[id] ?? "";
 
+/** Fuller, teaching-oriented descriptions shown in each node's hover tooltip. */
+const NODE_DESCRIPTIONS: Record<string, string> = {
+  __start__: "Entry point — the run begins here.",
+  planner: "Supervisor: breaks your question into 4–6 focused sub-questions and routes each to a specialist.",
+  plan_gate: "Human gate #1 — the run pauses so you can review, edit, or approve the plan before work starts.",
+  research_team:
+    "A compiled subgraph: a lead fans the sub-questions out to web / academic / corpus specialists in parallel (Send API), then reduces their findings.",
+  lead: "Fans the sub-questions out to the specialists and gathers their findings.",
+  web_search_agent: "Web specialist — searches the live web (Tavily) and extracts grounded findings.",
+  academic_agent: "Academic specialist — searches papers (arXiv) and extracts grounded findings.",
+  corpus_agent: "Corpus specialist — retrieves passages from your uploaded documents (hybrid vector + full-text).",
+  reduce: "Merges the specialists' findings back into shared state.",
+  synthesizer: "Writes the cited, research-paper-style report from the gathered findings.",
+  draft_gate: "Human gate #2 — review or edit the draft before it goes to verification.",
+  critic: "Checks every claim against the findings; can send the draft back for a bounded number of revisions.",
+  finalize: "Human gate #3 — approve the final report, or request changes for another pass.",
+  __end__: "The run is complete and fully checkpointed.",
+};
+export const nodeDescription = (id: string): string => NODE_DESCRIPTIONS[id] ?? nodeRole(id);
+
 /** Human-in-the-loop checkpoints — the nodes where a run pauses for your call. */
 const GATE_NODES = new Set(["plan_gate", "draft_gate", "finalize"]);
 export const isGateNode = (id: string): boolean => GATE_NODES.has(id);
