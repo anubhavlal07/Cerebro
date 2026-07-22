@@ -1,5 +1,11 @@
 # Cerebro
 
+[![CI](https://github.com/anubhavlal07/Cerebro/actions/workflows/ci.yml/badge.svg)](https://github.com/anubhavlal07/Cerebro/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![Node 24 LTS](https://img.shields.io/badge/node-24_LTS-5FA04E?logo=node.js&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-multi--agent-1C3C3C)
+![offline](https://img.shields.io/badge/runs-offline%20·%20zero%20keys-16a34a)
+
 A personal **deep-research agent** built on **LangGraph** — and a teaching reference for
 *Multi-Agent Architectures & Human-in-the-Loop with LangGraph*. Give Cerebro a research
 question; it plans the work, dispatches a hierarchical team of specialist agents to gather
@@ -8,7 +14,7 @@ report**, self-critiques in a bounded loop, and **pauses at three approval gates
 call. Every run is checkpointed, so you can inspect history, edit past state, and **fork** a new
 branch from any point.
 
-![Cerebro workspace](docs/screenshots/01-empty.png)
+![Cerebro — a full research run, from question to cited report](docs/demo/demo.gif)
 
 It is designed to make four LangGraph concepts **individually visible**:
 
@@ -58,6 +64,40 @@ graph/            the StateGraph (source of truth)       app/            the res
   ─▶ synthesizer ─▶ draft_gate (HITL #2)                    timeline/    checkpoints + "fork from here"
   ─▶ critic ⇄ (bounded revise loop)                         documents/   corpus upload + sources drawer
   ─▶ finalize (HITL #3) ─▶ END                            lib/            typed client + SSE + generated types
+```
+
+**Runtime / system view** — how a request flows across the stack:
+
+```mermaid
+flowchart LR
+  subgraph Client["Browser · Next.js SPA (Cloudflare Pages)"]
+    UI["React Flow topology<br/>HITL cards · streamed report"]
+  end
+  subgraph Server["FastAPI (Fly.io container)"]
+    SSE["SSE stream<br/>/threads · /runs · /resume · /fork"]
+  end
+  subgraph Graph["LangGraph StateGraph — single source of truth"]
+    direction TB
+    P[planner] --> PG{{plan_gate · HITL}}
+    PG --> RT["research_team subgraph<br/>lead —Send▶ web · academic · corpus"]
+    RT --> SY[synthesizer] --> DG{{draft_gate · HITL}}
+    DG --> CR[critic]
+    CR -->|revise ≤ bound| SY
+    CR --> FZ{{finalize · HITL}}
+  end
+  Models["get_model / get_embedder<br/>Gemini · Claude · mock"]
+  Search["SearchTool<br/>Tavily · arXiv · mock"]
+  Corpus[("Corpus<br/>pgvector HNSW + FTS · RRF")]
+  Ckpt[("Checkpointer<br/>SQLite / Postgres")]
+
+  UI <-->|"HTTPS + SSE (fetch/ReadableStream)"| SSE
+  SSE <--> Graph
+  P -.-> Models
+  SY -.-> Models
+  CR -.-> Models
+  RT -.-> Search
+  RT -.-> Corpus
+  Graph -.->|checkpoint every step| Ckpt
 ```
 
 The compiled graph topology (also rendered to `backend/docs/graph.png`):

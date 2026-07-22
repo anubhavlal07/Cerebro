@@ -38,6 +38,12 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 
+# --- Demo capture: raw screencast frames (large; the built demo.gif is committed) ---
+docs/demo/frames/
+
+# --- Local-only demo driver (kept on this machine, never pushed) ---
+scripts/demo_capture.mjs
+
 # --- Local agent tooling & briefs (kept local, never committed) ---
 .agents/
 .claude/
