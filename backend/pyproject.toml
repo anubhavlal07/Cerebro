@@ -86,7 +86,14 @@ disallow_untyped_defs = false
 
 [[tool.mypy.overrides]]
 # Third-party libs without complete type stubs.
-module = ["langchain_community.*", "arxiv.*", "sse_starlette.*"]
+module = [
+    "langchain_community.*",
+    "arxiv.*",
+    "sse_starlette.*",
+    "langgraph.checkpoint.postgres.*",
+    "psycopg.*",
+    "psycopg_pool.*",
+]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
