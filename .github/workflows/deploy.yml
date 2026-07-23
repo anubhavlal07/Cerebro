@@ -1,17 +1,16 @@
-name: Deploy (manual)
+name: Deploy (push to main)
 
 # =============================================================================
-# MANUAL ONLY - this workflow NEVER runs on push or pull_request. A maintainer
-# must trigger it via the "Run workflow" button (workflow_dispatch), and it only
-# succeeds when the repo/org secrets + vars below are set to YOUR OWN cloud
-# credentials. Deploying is confirmation-gated: nothing here deploys anything
-# without an explicit human trigger by someone with access to those secrets.
+# Automatic CI/CD workflow that runs on every push to main.
+#   frontend -> Cloudflare Pages (static Next export)
+#   backend  -> Railway (railway up)
 #
 # Required GitHub SECRETS (Settings > Secrets and variables > Actions):
 #   CLOUDFLARE_API_TOKEN   - token with "Cloudflare Pages: Edit" permission
 #   CLOUDFLARE_ACCOUNT_ID  - your Cloudflare account id
-#   FLY_API_TOKEN          - `fly tokens create deploy` output for the backend app
-#
+#   RAILWAY_TOKEN          - generated from Railway project settings -> Tokens
+
+
 # Required GitHub VARIABLE:
 #   NEXT_PUBLIC_API_BASE_URL - public URL of the deployed backend
 #                              (e.g. https://cerebro-backend.fly.dev), inlined into
@@ -23,16 +22,10 @@ name: Deploy (manual)
 # =============================================================================
 
 on:
-  workflow_dispatch:
-    inputs:
-      deploy_frontend:
-        description: "Deploy frontend to Cloudflare Pages"
-        type: boolean
-        default: true
-      deploy_backend:
-        description: "Deploy backend to Fly.io"
-        type: boolean
-        default: true
+  push:
+    branches:
+      - main
+
 
 concurrency:
   group: deploy-${{ github.ref }}
@@ -41,7 +34,6 @@ concurrency:
 jobs:
   # ---- Frontend -> Cloudflare Pages (static export) ----
   frontend:
-    if: ${{ inputs.deploy_frontend }}
     name: frontend -> Cloudflare Pages
     runs-on: ubuntu-latest
     environment: production   # add required reviewers in repo settings to gate deploys
@@ -77,10 +69,7 @@ jobs:
           workingDirectory: frontend
           command: pages deploy ./out --project-name=cerebro-web
 
-  # ---- Backend -> Fly.io (container) ----
   backend:
-    if: ${{ inputs.deploy_backend }}
-    name: backend -> Fly.io
     runs-on: ubuntu-latest
     environment: production
     defaults:
@@ -89,10 +78,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up flyctl
-        uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Install Railway CLI
+        run: npm i -g @railway/cli
 
-      - name: Deploy (requires the Fly app + Postgres to already exist)
+      - name: Deploy to Railway
         env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-        run: flyctl deploy --remote-only --config fly.toml
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        # Project-scoped token: no service is linked, so target it explicitly.
+        run: railway up -d --service cerebro-backend

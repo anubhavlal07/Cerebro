@@ -48,8 +48,11 @@ USER app
 EXPOSE 8000
 
 # Liveness against the FastAPI /health route (compose may override this).
+# Honors $PORT (platforms like Railway inject a dynamic port); defaults to 8000.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').status==200 else 1)"
+    CMD python -c "import os,urllib.request,sys; p=os.environ.get('PORT','8000'); sys.exit(0 if urllib.request.urlopen(f'http://127.0.0.1:{p}/health').status==200 else 1)"
 
-# Bind 0.0.0.0 so the container is reachable; API_HOST/PORT env still apply to the app.
-CMD ["uvicorn", "cerebro.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Bind 0.0.0.0 so the container is reachable. Listen on $PORT when the platform
+# injects one (Railway/Cloud Run assign a dynamic port), else 8000 (compose/Fly).
+# `exec` makes uvicorn PID 1 so it receives SIGTERM for graceful SSE shutdown.
+CMD ["sh", "-c", "exec uvicorn cerebro.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
