@@ -3,22 +3,24 @@ name: Deploy (push to main)
 # =============================================================================
 # Automatic CI/CD workflow that runs on every push to main.
 #   frontend -> Cloudflare Pages (static Next export)
-#   backend  -> Railway (railway up)
+#   backend  -> Render (Docker web service, see ../../render.yaml)
 #
 # Required GitHub SECRETS (Settings > Secrets and variables > Actions):
 #   CLOUDFLARE_API_TOKEN   - token with "Cloudflare Pages: Edit" permission
 #   CLOUDFLARE_ACCOUNT_ID  - your Cloudflare account id
-#   RAILWAY_TOKEN          - generated from Railway project settings -> Tokens
-
-
+#   RENDER_API_KEY         - Render dashboard -> Account Settings -> API Keys
+#   RENDER_SERVICE_ID      - the backend service id (srv-...), from its URL
+#   RENDER_DEPLOY_HOOK_URL - optional fallback if you prefer not to mint an API
+#                            key; triggers the deploy but cannot report its result
+#
 # Required GitHub VARIABLE:
 #   NEXT_PUBLIC_API_BASE_URL - public URL of the deployed backend
-#                              (e.g. https://cerebro-backend.fly.dev), inlined into
-#                              the static frontend bundle at build time.
+#                              (e.g. https://cerebro-backend-vsv2.onrender.com), inlined
+#                              into the static frontend bundle at build time.
 #
 # Backend runtime secrets (DATABASE_URL, POSTGRES_DSN, CORS_ORIGINS, provider keys)
-# are NOT set here - configure them once on the host with `fly secrets set ...`.
-# See docs/DEPLOYMENT.md.
+# are NOT set here - configure them once on the host (Render dashboard -> the
+# service -> Environment). See docs/DEPLOYMENT.md.
 # =============================================================================
 
 on:
@@ -69,20 +71,55 @@ jobs:
           workingDirectory: frontend
           command: pages deploy ./out --project-name=cerebro-web
 
+  # ---- Backend -> Render (Docker web service) ----
+  # No checkout needed: Render builds backend/Dockerfile from the connected repo.
+  # Render's own git auto-deploy is off (render.yaml: autoDeploy: false) so this is
+  # the single trigger, and it pins the exact commit that was pushed.
   backend:
+    name: backend -> Render
     runs-on: ubuntu-latest
     environment: production
-    defaults:
-      run:
-        working-directory: backend
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Install Railway CLI
-        run: npm i -g @railway/cli
-
-      - name: Deploy to Railway
+      - name: Trigger Render deploy and wait for it to go live
         env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-        # Project-scoped token: no service is linked, so target it explicitly.
-        run: railway up -d --service cerebro-backend
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          api="https://api.render.com/v1"
+
+          if [ -z "${RENDER_API_KEY:-}" ] || [ -z "${RENDER_SERVICE_ID:-}" ]; then
+            if [ -n "${RENDER_DEPLOY_HOOK_URL:-}" ]; then
+              curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" -o /dev/null
+              echo "::warning::Triggered via deploy hook - the build result is not tracked. Set RENDER_API_KEY + RENDER_SERVICE_ID to gate this job on it."
+              exit 0
+            fi
+            echo "::error::Set RENDER_API_KEY + RENDER_SERVICE_ID (preferred), or RENDER_DEPLOY_HOOK_URL."
+            exit 1
+          fi
+
+          deploy_id=$(curl -fsS -X POST "$api/services/$RENDER_SERVICE_ID/deploys" \
+            -H "Authorization: Bearer $RENDER_API_KEY" \
+            -H "Content-Type: application/json" \
+            -d "{\"clearCache\":\"do_not_clear\",\"commitId\":\"$COMMIT_SHA\"}" | jq -r '.id')
+          echo "Queued Render deploy $deploy_id for $COMMIT_SHA"
+
+          # Poll until terminal. Free-plan Docker builds are slow; allow ~30 min.
+          for _ in $(seq 1 120); do
+            sleep 15
+            status=$(curl -fsS "$api/services/$RENDER_SERVICE_ID/deploys/$deploy_id" \
+              -H "Authorization: Bearer $RENDER_API_KEY" | jq -r '.status')
+            echo "status=$status"
+            case "$status" in
+              live)
+                echo "::notice::Render deploy $deploy_id is live"
+                exit 0 ;;
+              build_failed|update_failed|pre_deploy_failed|canceled|deactivated)
+                echo "::error::Render deploy $deploy_id ended as '$status' - see the Render dashboard logs."
+                exit 1 ;;
+            esac
+          done
+          echo "::error::Timed out waiting for Render deploy $deploy_id"
+          exit 1

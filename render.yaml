@@ -1,0 +1,92 @@
+# =============================================================================
+# Render Blueprint - Cerebro backend (FastAPI + LangGraph, Docker).
+#
+# Render is the documented default host for the API: first-class Docker deploys,
+# a usable free tier, and long-lived SSE works out of the box. The frontend stays
+# on Cloudflare Pages (see frontend/wrangler.toml); this file only describes the
+# backend service.
+#
+# One-time setup (manual, needs YOUR Render account):
+#   Render dashboard -> New -> Blueprint -> connect this repo -> it reads render.yaml
+#   Then fill in the `sync: false` env vars below in the service's Environment tab.
+#
+# Free-tier facts that shape this file:
+#   - 512 MB RAM / 0.1 CPU, 750 instance-hours per month per account.
+#   - The instance SPINS DOWN after ~15 min with no inbound traffic; the next
+#     request pays a cold start of roughly a minute. Keep it warm with an
+#     UptimeRobot monitor on /health (docs/DEPLOYMENT.md section 5).
+#   - No persistent disk: the filesystem is wiped on every deploy/restart, so the
+#     sqlite checkpointer and on-disk uploads would not survive. Hence
+#     CHECKPOINTER=postgres plus an external pgvector Postgres below.
+#
+# Live service (already created, via the Render REST API - the Render MCP server's
+# create_web_service cannot build Docker services):
+#   cerebro-backend  srv-dad86n0ae00c7398fu7g  https://cerebro-backend-vsv2.onrender.com
+#   public API URL:  https://api.cerebro.anubhavlal.dev  (custom domain, verified)
+#   database:        Supabase `cerebro` (aecmqubwgozrikpvdcws, ap-southeast-1, pgvector 0.8.2)
+#                    -> connect via the Supavisor SESSION pooler (port 5432); the direct host
+#                       db.<ref>.supabase.co is IPv6-only and Render's egress is IPv4.
+# That service currently runs CHECKPOINTER=sqlite so it boots without a database; the
+# `postgres` value below is the production target once POSTGRES_DSN is set.
+#
+# See docs/DEPLOYMENT.md for the full walkthrough.
+# =============================================================================
+
+services:
+  - type: web
+    name: cerebro-backend
+    runtime: docker
+    plan: free                 # -> starter/standard if the 512 MB instance OOMs
+    region: singapore          # also: oregon | ohio | virginia | frankfurt
+    branch: main
+    # Monorepo: build backend/Dockerfile with backend/ as the build context.
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    # Deploys are triggered by .github/workflows/deploy.yml (which pins the exact
+    # pushed commit), so Render's own git auto-deploy is off to avoid double builds.
+    # Flip to `true` and delete the workflow's `backend` job to deploy from Render instead.
+    autoDeploy: false
+    envVars:
+      # ---- Non-secret defaults ----
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_JSON
+        value: "true"
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: PROVIDER
+        value: auto            # live provider when its key is set, else the mock
+      - key: EMBEDDING_PROVIDER
+        value: auto
+      - key: CHECKPOINTER
+        value: postgres        # required: the free filesystem is ephemeral
+      # PORT is injected by Render; the Dockerfile's uvicorn CMD binds ${PORT:-8000}.
+
+      # ---- Secrets: set these in the Render dashboard, not in git ----
+      - key: CORS_ORIGINS      # JSON array, exact frontend origins, no trailing slash
+        sync: false            #   ["https://cerebro.anubhavlal.dev","https://cerebro-web-e26.pages.dev"]
+      - key: POSTGRES_DSN      # LangGraph checkpointer DSN
+        sync: false
+      - key: DATABASE_URL      # pgvector corpus DSN (can be the same DSN)
+        sync: false
+      - key: GOOGLE_API_KEY    # optional - omit to run the keyless mock demo
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+
+# ---- Database ----
+# Deliberately NOT declared here. Render's free Postgres is time-limited (it is
+# removed after ~30 days), so a permanently-free pgvector Postgres from Neon or
+# Supabase is the better fit for POSTGRES_DSN / DATABASE_URL. If you would rather
+# keep the DB on Render (paid, or fine with the 30-day free window), uncomment:
+#
+# databases:
+#   - name: cerebro-db
+#     plan: free
+#     region: singapore
+#     postgresMajorVersion: "17"
+#
+# ...and then run once against it:  CREATE EXTENSION IF NOT EXISTS vector;

@@ -1,6 +1,8 @@
 # Fly.io config for the Cerebro backend (FastAPI + LangGraph, containerized).
-# Fly.io is the recommended default host: first-class Docker deploys, keeps a
-# machine warm for long-lived SSE runs, and sits close to Cloudflare's edge.
+# ALTERNATIVE host. The documented default is Render (../render.yaml) - that is
+# what CI deploys. Fly stays a strong option: first-class Docker deploys, and it
+# keeps a machine warm for long-lived SSE runs with no external keep-alive pinger
+# (Render's free tier spins down after ~15 min idle).
 #
 # One-time setup (manual, needs YOUR Fly.io account):
 #   fly launch --no-deploy --copy-config --name cerebro-backend   # register the app

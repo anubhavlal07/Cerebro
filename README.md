@@ -73,7 +73,7 @@ flowchart LR
   subgraph Client["Browser · Next.js SPA (Cloudflare Pages)"]
     UI["React Flow topology<br/>HITL cards · streamed report"]
   end
-  subgraph Server["FastAPI (Fly.io container)"]
+  subgraph Server["FastAPI (Render container)"]
     SSE["SSE stream<br/>/threads · /runs · /resume · /fork"]
   end
   subgraph Graph["LangGraph StateGraph — single source of truth"]
@@ -284,17 +284,20 @@ Browser --HTTPS/SSE--> Cloudflare Pages (static Next.js export, client SPA)
                               |
                      cross-origin HTTPS (CORS)
                               v
-                 FastAPI + LangGraph container (Fly.io)
-                              |
-                              v
+               FastAPI + LangGraph container (Render, free)  <-- UptimeRobot pings
+                              |                                   /health every 5 min
+                              v                                   (no cold starts)
                  pgvector Postgres  (checkpointer + corpus vectors)
 ```
 
 - **Frontend → Cloudflare Pages.** The web app is a pure client SPA, so it ships as a static export
   (`output: export` → `./out`). No Cloudflare adapter needed.
 - **Backend → a container host, not a Worker.** FastAPI + LangGraph + long-lived SSE + a Postgres
-  pool is a container workload. Recommended default: **Fly.io** ([`backend/fly.toml`](backend/fly.toml));
-  Render / Railway work too. The same `backend/Dockerfile` runs everywhere.
+  pool is a container workload. Recommended default: **Render** ([`render.yaml`](render.yaml), free
+  tier); Fly.io ([`backend/fly.toml`](backend/fly.toml)) and Railway work too. The same
+  `backend/Dockerfile` runs everywhere.
+- **Keep-warm on free hosting:** Render's free instance sleeps after ~15 min idle, so an
+  UptimeRobot monitor pings `/health` every 5 minutes to spare visitors the ~1 min cold start.
 - **Database:** one pgvector Postgres serves both the LangGraph checkpointer (`POSTGRES_DSN`) and
   the corpus vector store (`DATABASE_URL`).
 - **Offline demo survives deployment:** with no provider keys the live site still runs the
@@ -302,8 +305,10 @@ Browser --HTTPS/SSE--> Cloudflare Pages (static Next.js export, client SPA)
 
 Build/deploy artifacts: hardened multi-stage [`backend/Dockerfile`](backend/Dockerfile) and
 [`frontend/Dockerfile`](frontend/Dockerfile); [`docker-compose.prod.yml`](docker-compose.prod.yml);
-[`frontend/wrangler.toml`](frontend/wrangler.toml) for Pages; and a **manual** (`workflow_dispatch`)
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Credentials and the go-live checklist
+[`frontend/wrangler.toml`](frontend/wrangler.toml) for Pages; [`render.yaml`](render.yaml) for the
+backend service; and [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which deploys
+both on every push to `main` (Pages via Wrangler, Render via its API, waiting for the deploy to go
+live). Credentials, free-tier caveats, the UptimeRobot keep-warm setup, and the go-live checklist
 are in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Notes

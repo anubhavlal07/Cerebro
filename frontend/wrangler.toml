@@ -11,7 +11,7 @@
 #   Root directory:     frontend
 #   Environment vars (Production + Preview):
 #     NEXT_OUTPUT           = export
-#     NEXT_PUBLIC_API_BASE_URL = https://<your-backend-host>     # e.g. https://cerebro-backend.fly.dev
+#     NEXT_PUBLIC_API_BASE_URL = https://api.cerebro.anubhavlal.dev   # the Render backend, via custom domain
 #     NEXT_TELEMETRY_DISABLED  = 1
 #
 # Local preview of the built assets:
