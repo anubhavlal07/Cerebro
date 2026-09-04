@@ -58,6 +58,16 @@ async def test_meta_graph_exposes_real_topology() -> None:
         assert any(e["source"] == "research_team" and e["target"] == "synthesizer" for e in topology["edges"])
 
 
+async def test_root_identifies_the_service_and_points_at_the_docs() -> None:
+    async with _client() as client:
+        response = await client.get("/")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["service"] == "cerebro"
+        assert body["docs"] == "/docs"
+        assert body["health"] == "/health"
+
+
 async def test_health_reports_degraded_mode() -> None:
     async with _client() as client:
         health = (await client.get("/health")).json()

@@ -200,6 +200,18 @@ def create_app() -> FastAPI:
         envelope = ErrorResponse(error="internal_error", detail=str(exc))
         return JSONResponse(status_code=500, content=envelope.model_dump())
 
+    @app.get("/", tags=["meta"])
+    async def root() -> dict[str, object]:
+        """Service index, so hitting the bare API host says what this is and where to go."""
+        return {
+            "service": "cerebro",
+            "version": app.version,
+            "status": "ok",
+            "docs": "/docs",
+            "openapi": "/openapi.json",
+            "health": "/health",
+        }
+
     @app.get("/health", tags=["meta"])
     async def health() -> dict[str, object]:
         return {
