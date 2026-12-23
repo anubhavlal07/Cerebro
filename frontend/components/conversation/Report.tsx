@@ -16,7 +16,14 @@ interface ReportProps {
   onCite: (n: number) => void;
 }
 
-const CITE_RE = /\[(\d+)\]/g;
+const CITE_RE = /\[(\d+(?:\s*[,–-]\s*\d+)*)\]/g;
+
+function citedNumbers(group: string): number[] {
+  return group.split(",").flatMap((part) => {
+    const [from, to = from] = part.split(/[–-]/).map(Number);
+    return to >= from && to - from < 50 ? Array.from({ length: to - from + 1 }, (_, i) => from + i) : [from];
+  });
+}
 
 /** Turn string segments like "…work [3]." into clickable accent superscripts. */
 function injectCitations(children: ReactNode, onCite: (n: number) => void): ReactNode {
@@ -27,19 +34,20 @@ function injectCitations(children: ReactNode, onCite: (n: number) => void): Reac
     let match: RegExpExecArray | null;
     CITE_RE.lastIndex = 0;
     while ((match = CITE_RE.exec(child)) !== null) {
-      const n = Number(match[1]);
       if (match.index > last) parts.push(child.slice(last, match.index));
-      parts.push(
-        <button
-          key={`${match.index}-${n}`}
-          type="button"
-          className="report-cite"
-          onClick={() => onCite(n)}
-          aria-label={`Jump to source ${n}`}
-        >
-          [{n}]
-        </button>,
-      );
+      for (const [i, n] of citedNumbers(match[1]).entries()) {
+        parts.push(
+          <button
+            key={`${match.index}-${i}`}
+            type="button"
+            className="report-cite"
+            onClick={() => onCite(n)}
+            aria-label={`Jump to source ${n}`}
+          >
+            [{n}]
+          </button>,
+        );
+      }
       last = match.index + match[0].length;
     }
     if (last < child.length) parts.push(child.slice(last));
