@@ -52,7 +52,7 @@ It is designed to make four LangGraph concepts **individually visible**:
 - **Local run history** — every run autosaves to the browser; reopen, review, or clear past runs
   from a history drawer, even after a reload.
 - **Typed end-to-end contract** — one source of truth: Pydantic → OpenAPI → generated TypeScript
-  (`frontend/lib/api-types.ts`); a CI check guards drift.
+  (`frontend/lib/api-types.ts`).
 
 ## Architecture
 
