@@ -26,6 +26,9 @@ uv run cerebro-eval
 # precision numbers. Uses live search too, so it is non-deterministic and not for CI.
 uv run cerebro-eval --online
 
+# The harder suite: the core cases plus data/cases_hard.json (37 cases, not gated in CI)
+uv run cerebro-eval --online --suite full --no-gate
+
 # Handy flags
 uv run cerebro-eval --cases corpus-atlas,mixed-security   # run a subset
 uv run cerebro-eval --threshold grounding_coverage=0.8    # override a floor
@@ -53,6 +56,18 @@ the case's `retrieval_query` while **distractor** pages share none. That makes t
 offline hybrid retriever's sparse (keyword-overlap) arm rank gold chunks above
 distractors deterministically — so recall@k / MRR are stable and precision@k reflects a
 realistic distractor density rather than a rigged 1.0.
+
+## The harder suite (`data/cases_hard.json`, `--suite full`)
+
+Adds cases over one shared fictional-company corpus (Halvard Ostrom Robotics) plus harder web
+questions: paraphrases that avoid the document wording, superseded values that conflict with
+current ones, questions spanning several chunks, and questions the documents cannot answer.
+Retrieval queries are the questions themselves. It is not engineered for the offline mock
+embedder and is not a CI gate.
+
+Two judge metrics apply to these cases: **answer correctness** against a reference answer, and
+**correct abstention** for unanswerable cases. Answer relevance excludes unanswerable cases, and
+keyword coverage and retrieval metrics only count cases that define keywords or gold chunks.
 
 ## Tier 1 — structural / deterministic metrics (the CI gate)
 
