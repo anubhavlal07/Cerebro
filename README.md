@@ -272,6 +272,42 @@ docker-compose.yml        zero-key local demo
 docker-compose.prod.yml   hardened production stack (pgvector + Postgres checkpointer)
 ```
 
+## Evaluation results
+
+Live-model run on 2026-12-23. Full per-case output: [`docs/eval-results-gemini.json`](docs/eval-results-gemini.json).
+
+| Metric | All (9 cases) | Corpus (3) | Web (4) | Mixed (2) |
+|---|---|---|---|---|
+| Faithfulness (LLM judge) | 0.840 | 0.915 | 0.704 | 1.000 |
+| Citation precision (LLM judge) | 0.840 | 0.915 | 0.704 | 1.000 |
+| Answer relevance (LLM judge) | 1.000 | 1.000 | 1.000 | 1.000 |
+| Grounding coverage | 0.761 | 0.711 | 0.769 | 0.821 |
+| Citation validity | 1.000 | 1.000 | 1.000 | 1.000 |
+| Unsupported-claim rate | 0.022 | 0.000 | 0.043 | 0.012 |
+| Retrieval MRR | 1.000 | 1.000 | n/a | 1.000 |
+| Retrieval recall@6 | 1.000 | 1.000 | n/a | 1.000 |
+| Retrieval precision@6 | 0.560 | 0.567 | n/a | 0.550 |
+
+- **Models:** `gemini-3.5-flash` for every agent role and for the judge, `gemini-embedding-001` (768-d). The configured defaults, `gemini-2.5-pro` and `gemini-2.5-flash`, are no longer offered to new API users, so both were overridden.
+- **Dataset:** 9 cases (4 web, 3 corpus, 2 mixed).
+- **Search:** academic search used live arXiv. Web search used the built-in mock because no Tavily key was set, so web and mixed results are measured partly against synthetic evidence.
+
+The run found a metrics bug: grouped citations such as `[1, 7]` were not counted. On the same nine reports, grounding coverage read 0.405 before the fix and 0.761 after it.
+
+Reproduce from `backend/` (with `GOOGLE_API_KEY` set):
+
+```bash
+export GOOGLE_MODEL_STRONG=gemini-3.5-flash GOOGLE_MODEL_FAST=gemini-3.5-flash
+uv run cerebro-eval --online --no-gate --md-out eval-online.md
+```
+
+**Limits.**
+
+- Nine cases is a small set, and live models make each run different.
+- The same model writes and judges the reports.
+- Each corpus case has only 5 or 6 chunks and 6 are retrieved, so recall@6 is guaranteed to be 1.0. MRR is the informative retrieval number.
+- A network outage interrupted the run after three cases; the other six were run separately and combined.
+
 ## Deployment
 
 Full walkthrough: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. Nothing deploys automatically —

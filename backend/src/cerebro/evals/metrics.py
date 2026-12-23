@@ -12,7 +12,7 @@ from cerebro.graph.state import Critique, SubQuestion
 
 _VALID_SPECIALISTS = {"web", "academic", "corpus"}
 
-_CITE_RE = re.compile(r"\[(\d+)\]")
+_CITE_RE = re.compile(r"\[(\d+(?:\s*[,–-]\s*\d+)*)\]")
 _HEADING_RE = re.compile(r"^\s*#")
 _BULLET_RE = re.compile(r"^\s*[-*]\s+")
 _CITE_LINE_RE = re.compile(r"^\s*\[\d+\]\s")
@@ -23,7 +23,12 @@ _MIN_UNIT_WORDS = 5
 
 def citation_markers(report: str) -> list[int]:
     """Every inline ``[n]`` citation marker in ``report`` (in order, with repeats)."""
-    return [int(m) for m in _CITE_RE.findall(report)]
+    markers: list[int] = []
+    for group in _CITE_RE.findall(report):
+        for part in group.split(","):
+            bounds = [int(n) for n in re.split(r"[–-]", part)]
+            markers.extend(range(bounds[0], bounds[-1] + 1) or bounds)
+    return markers
 
 
 def _is_valid_marker(n: int, num_findings: int) -> bool:

@@ -6,6 +6,7 @@ from cerebro.evals.dataset import EvalCase, load_cases
 from cerebro.evals.metrics import (
     DEFAULT_THRESHOLDS,
     apply_gate,
+    citation_markers,
     citation_validity,
     claim_units,
     grounding_coverage,
@@ -191,3 +192,8 @@ def test_gate_fails_on_regression() -> None:
     outcome = apply_gate(aggregates, DEFAULT_THRESHOLDS)
     assert not outcome.passed
     assert any("grounding_coverage" in f for f in outcome.failures)
+
+
+def test_grouped_and_ranged_citations_are_counted() -> None:
+    assert citation_markers("A [1, 3] and B [4–6] then [2].") == [1, 3, 4, 5, 6, 2]
+    assert citation_validity("Claim [1, 9].", 3) == (0.5, 1, 2)

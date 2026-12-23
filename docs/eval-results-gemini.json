@@ -1,0 +1,499 @@
+{
+  "date": "2026-12-23",
+  "mode": "online",
+  "models": {
+    "llm_all_roles_and_judge": "gemini-3.5-flash",
+    "embeddings": "gemini-embedding-001 (768-d)"
+  },
+  "search": {
+    "web": "mock (no Tavily key)",
+    "academic": "arXiv",
+    "corpus": "in-memory hybrid store"
+  },
+  "batches": [
+    [
+      "web-microservices",
+      "web-vector-index",
+      "web-rate-limiting"
+    ],
+    [
+      "web-tracing",
+      "corpus-atlas",
+      "corpus-mlops",
+      "corpus-finance",
+      "mixed-security",
+      "mixed-support"
+    ]
+  ],
+  "note": "A DNS outage failed six cases in the first batch run; they were rerun separately.",
+  "aggregates": {
+    "citation_validity": 1.0,
+    "grounding_coverage": 0.7610541160256461,
+    "unsupported_claim_rate": 0.021814748558934602,
+    "plan_quality": 0.9777777777777779,
+    "keyword_coverage": 1.0,
+    "revision_convergence": 1.0,
+    "retrieval_recall_at_k": 1.0,
+    "retrieval_precision_at_k": 0.5599999999999999,
+    "retrieval_mrr": 1.0,
+    "faithfulness": 0.8401675485008818,
+    "answer_relevance": 1.0,
+    "citation_precision": 0.8401675485008818
+  },
+  "gate": {
+    "passed": true,
+    "failures": []
+  },
+  "cases": [
+    {
+      "case_id": "web-microservices",
+      "category": "web",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7083333333333334,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 0.6875,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.6875,
+        "num_claims_judged": 16
+      },
+      "num_findings": 10,
+      "plan_size": 5,
+      "plan_specialists": [
+        "academic",
+        "academic",
+        "web",
+        "academic",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 74,
+      "num_valid_citations": 74,
+      "num_claim_units": 48,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "microservices",
+        "architecture",
+        "trade-offs"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "web-vector-index",
+      "category": "web",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7735849056603774,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 0.8333333333333334,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.8333333333333334,
+        "num_claims_judged": 12
+      },
+      "num_findings": 9,
+      "plan_size": 5,
+      "plan_specialists": [
+        "academic",
+        "academic",
+        "web",
+        "web",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 88,
+      "num_valid_citations": 88,
+      "num_claim_units": 53,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "hnsw",
+        "ivf",
+        "latency"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "web-rate-limiting",
+      "category": "web",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7857142857142857,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 0.8571428571428571,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.8571428571428571,
+        "num_claims_judged": 7
+      },
+      "num_findings": 9,
+      "plan_size": 5,
+      "plan_specialists": [
+        "academic",
+        "web",
+        "web",
+        "academic",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 97,
+      "num_valid_citations": 97,
+      "num_claim_units": 42,
+      "revision_count": 2,
+      "reached_end": true,
+      "keyword_hits": [
+        "rate",
+        "limiting",
+        "api"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "web-tracing",
+      "category": "web",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.8076923076923077,
+      "unsupported_claim_rate": 0.17307692307692307,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 0.4375,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.4375,
+        "num_claims_judged": 16
+      },
+      "num_findings": 8,
+      "plan_size": 5,
+      "plan_specialists": [
+        "web",
+        "academic",
+        "web",
+        "web",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 106,
+      "num_valid_citations": 106,
+      "num_claim_units": 52,
+      "revision_count": 3,
+      "reached_end": true,
+      "keyword_hits": [
+        "tracing",
+        "distributed",
+        "production"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "corpus-atlas",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.525,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 3,
+        "num_retrieved": 5
+      },
+      "semantic": {
+        "faithfulness": 0.8571428571428571,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.8571428571428571,
+        "num_claims_judged": 7
+      },
+      "num_findings": 6,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "corpus"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 50,
+      "num_valid_citations": 50,
+      "num_claim_units": 40,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "rate",
+        "vector",
+        "hnsw",
+        "chunking"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "corpus-mlops",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.6578947368421053,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 3,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 9
+      },
+      "num_findings": 6,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "corpus"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 66,
+      "num_valid_citations": 66,
+      "num_claim_units": 38,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "training",
+        "feature store",
+        "rollback",
+        "accuracy"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "corpus-finance",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.9487179487179487,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 3,
+        "num_retrieved": 5
+      },
+      "semantic": {
+        "faithfulness": 0.8888888888888888,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.8888888888888888,
+        "num_claims_judged": 9
+      },
+      "num_findings": 3,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "academic"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 60,
+      "num_valid_citations": 60,
+      "num_claim_units": 39,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "revenue",
+        "procurement",
+        "travel"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "mixed-security",
+      "category": "mixed",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.8518518518518519,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 3,
+        "num_retrieved": 5
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 12
+      },
+      "num_findings": 13,
+      "plan_size": 5,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "academic",
+        "web",
+        "academic"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 129,
+      "num_valid_citations": 129,
+      "num_claim_units": 54,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "credentials",
+        "authentication",
+        "encryption"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "mixed-support",
+      "category": "mixed",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7906976744186046,
+      "unsupported_claim_rate": 0.023255813953488372,
+      "plan_quality": 0.8,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 3,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 11
+      },
+      "num_findings": 8,
+      "plan_size": 6,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "web",
+        "web",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": false,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 99,
+      "num_valid_citations": 99,
+      "num_claim_units": 43,
+      "revision_count": 3,
+      "reached_end": true,
+      "keyword_hits": [
+        "password",
+        "refund",
+        "deletion"
+      ],
+      "keyword_misses": []
+    }
+  ],
+  "grounding_coverage_same_drafts_before_fix": 0.4047015511912397
+}
