@@ -298,7 +298,7 @@ Live run on 2026-12-23 of the full suite: 37 cases (9 original, 28 harder). Full
 Correctness and abstention have no original-case column because those cases have no reference answers.
 
 - **Models:** `gemini-3.5-flash` for every agent role and for the judge, `gemini-embedding-001` (768-d).
-- **Dataset:** 10 web, 17 corpus, 5 mixed and 5 unanswerable cases. The 28 harder ones share a 30-chunk corpus about a fictional company (mixed and corpus cases) or need only the web.
+- **Dataset:** 10 web, 17 corpus, 5 mixed and 5 unanswerable cases. Of the 28 harder ones, 22 search a shared 28-chunk corpus about a fictional company and 6 are web only.
 - **Search:** Tavily for the web, arXiv for papers. At least one arXiv request failed with HTTP 500 and the run continued without it.
 
 Where it fell short:
