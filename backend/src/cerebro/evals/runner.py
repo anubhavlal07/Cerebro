@@ -7,6 +7,7 @@ import asyncio
 import contextlib
 import json
 import sys
+from collections.abc import Callable
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -22,8 +23,8 @@ from cerebro.config import settings
 from cerebro.corpus import ChunkRecord, DocumentRecord, chunk_pages, get_corpus_store, get_corpus_tool
 from cerebro.corpus import store as corpus_store_module
 from cerebro.embeddings import get_embedder
-from cerebro.evals.dataset import EvalCase, load_cases
-from cerebro.evals.judge import judge_case
+from cerebro.evals.dataset import SUITES, EvalCase, load_cases
+from cerebro.evals.judge import judge_case, judge_reference
 from cerebro.evals.metrics import (
     DEFAULT_THRESHOLDS,
     METRIC_ORDER,
@@ -142,7 +143,7 @@ async def _evaluate_case(case: EvalCase) -> CaseResult:
         await _seed_corpus(case)
         ranked_ids: list[str] = []
         k = settings.retrieval_top_k
-        if case.is_corpus:
+        if case.gold_chunk_ids:
             ranked_ids, k = await _retrieval_probe(case)
 
         initial: dict[str, Any] = {
@@ -193,9 +194,18 @@ async def _evaluate_case(case: EvalCase) -> CaseResult:
         keyword_hits=hits,
         keyword_misses=misses,
     )
-    if case.is_corpus:
+    if case.gold_chunk_ids:
         result.retrieval = retrieval_metrics(ranked_ids, case.gold_chunk_ids, k)
-    result.semantic = await judge_case(case.question, report, findings)
+    try:
+        result.semantic = await judge_case(case.question, report, findings)
+        if result.semantic is not None:
+            score = await judge_reference(case.question, report, case.reference_answer, answerable=case.answerable)
+            if case.answerable:
+                result.semantic.correctness = score
+            else:
+                result.semantic.abstention = score
+    except Exception as exc:
+        result.error = f"judge failed: {exc!r}"
     return result
 
 
@@ -353,11 +363,16 @@ def _write_markdown(
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
-async def run_eval(cases: list[EvalCase]) -> list[CaseResult]:
+async def run_eval(
+    cases: list[EvalCase], on_result: Callable[[list[CaseResult]], None] | None = None
+) -> list[CaseResult]:
     """Evaluate every case sequentially (deterministic ordering + isolated corpus)."""
     results: list[CaseResult] = []
     for case in cases:
         results.append(await _evaluate_case(case))
+        print(f"[{len(results)}/{len(cases)}] {case.id} ok={results[-1].ok}", flush=True)
+        if on_result is not None:
+            on_result(results)
     return results
 
 
@@ -393,6 +408,7 @@ def main() -> None:
     parser.add_argument(
         "--threshold", action="append", default=[], metavar="NAME=VALUE", help="Override a metric floor/ceiling."
     )
+    parser.add_argument("--suite", choices=SUITES, default="core", help="core is the CI gate; full adds harder cases.")
     parser.add_argument("--json-out", default=str(_DEFAULT_JSON), help="Where to write the JSON report.")
     parser.add_argument("--md-out", default=str(_DEFAULT_MD), help="Where to write the Markdown report.")
     parser.add_argument("--no-gate", action="store_true", help="Compute + report but always exit 0.")
@@ -403,8 +419,13 @@ def main() -> None:
         _force_offline()
 
     thresholds = _apply_overrides(args.threshold)
-    cases = _select_cases(load_cases(), args.cases)
-    results = asyncio.run(run_eval(cases))
+    cases = _select_cases(load_cases(args.suite), args.cases)
+
+    def checkpoint(done: list[CaseResult]) -> None:
+        partial = aggregate(done)
+        _write_json(Path(args.json_out), partial, thresholds, done, apply_gate(partial, thresholds), mode)
+
+    results = asyncio.run(run_eval(cases, checkpoint))
 
     aggregates = aggregate(results)
     gate = apply_gate(aggregates, thresholds)

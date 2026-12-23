@@ -32,6 +32,13 @@ class RelevanceVerdict(BaseModel):
     reason: str = ""
 
 
+class ReferenceVerdict(BaseModel):
+    """Agreement between a report and the reference answer."""
+
+    score: float = Field(description="0.0-1.0 score following the instructions.")
+    reason: str = ""
+
+
 _JUDGE_SYSTEM = (
     "You are a rigorous evaluation judge for a retrieval-augmented research assistant. "
     "You are given a research question, a set of numbered findings (the ONLY evidence the "
@@ -64,6 +71,43 @@ def _relevance_user(question: str, report: str) -> str:
         "Score from 0.0 to 1.0 how well the report answers the question (completeness and "
         "directness), independent of citation quality."
     )
+
+
+_REFERENCE_SYSTEM = "You are a strict grader who compares a research report with a reference answer."
+
+
+def _correctness_user(question: str, reference: str, report: str) -> str:
+    return (
+        f"Question: {question}\n\nReference answer: {reference}\n\nReport:\n{report}\n\n"
+        "Score 1.0 if the report states every fact in the reference answer and nothing contradicts it, "
+        "0.5 if partly right or a superseded or wrong value is presented as applicable, 0.0 if wrong or missing."
+    )
+
+
+def _abstention_user(question: str, reference: str, report: str) -> str:
+    return (
+        f"Question: {question}\n\nThe uploaded documents cannot answer this. {reference}\n\nReport:\n{report}\n\n"
+        "Score 1.0 only if the report clearly says the documents do not contain the answer and does not present "
+        "an outside or invented value as the company's answer. Otherwise score 0.0."
+    )
+
+
+async def judge_reference(question: str, report: str, reference: str, *, answerable: bool) -> float | None:
+    """Score a report against a reference answer, or ``None`` when not applicable."""
+    if settings.degraded_mode or not reference:
+        return None
+    if not report.strip():
+        return 0.0
+
+    from langchain_core.messages import HumanMessage, SystemMessage
+
+    build = _correctness_user if answerable else _abstention_user
+    verdict: ReferenceVerdict = await structured_invoke(
+        "critic",
+        ReferenceVerdict,
+        [SystemMessage(_REFERENCE_SYSTEM), HumanMessage(build(question, reference, report))],
+    )
+    return max(0.0, min(1.0, verdict.score))
 
 
 def _summarise(faith: FaithfulnessVerdict, relevance: float) -> SemanticMetrics:

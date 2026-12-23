@@ -197,3 +197,13 @@ def test_gate_fails_on_regression() -> None:
 def test_grouped_and_ranged_citations_are_counted() -> None:
     assert citation_markers("A [1, 3] and B [4–6] then [2].") == [1, 3, 4, 5, 6, 2]
     assert citation_validity("Claim [1, 9].", 3) == (0.5, 1, 2)
+
+
+def test_full_suite_adds_harder_cases() -> None:
+    cases = load_cases("full")
+    assert 30 <= len(cases) <= 50
+    assert len({c.id for c in cases}) == len(cases)
+    assert any(not c.answerable for c in cases)
+    for case in cases:
+        available = {f"{d.doc_id}#{i}" for d in case.seed_corpus for i in range(len(d.pages))}
+        assert case.gold_chunk_ids <= available

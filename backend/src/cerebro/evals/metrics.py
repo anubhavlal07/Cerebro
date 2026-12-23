@@ -152,6 +152,8 @@ class SemanticMetrics:
     answer_relevance: float
     citation_precision: float
     num_claims_judged: int
+    correctness: float | None = None
+    abstention: float | None = None
 
 
 @dataclass(slots=True)
@@ -227,6 +229,8 @@ METRIC_ORDER: list[tuple[str, str]] = [
     ("faithfulness", "Faithfulness (LLM judge)"),
     ("answer_relevance", "Answer relevance (LLM judge)"),
     ("citation_precision", "Citation precision (LLM judge)"),
+    ("correctness", "Answer correctness (LLM judge)"),
+    ("abstention", "Correct abstention (LLM judge)"),
 ]
 
 
@@ -244,14 +248,22 @@ def aggregate(results: list[CaseResult]) -> dict[str, float | None]:
         "grounding_coverage": _mean([r.grounding_coverage for r in ok]),
         "unsupported_claim_rate": _mean([r.unsupported_claim_rate for r in ok]),
         "plan_quality": _mean([r.plan_quality for r in ok]),
-        "keyword_coverage": _mean([r.keyword_coverage for r in ok]),
+        "keyword_coverage": _mean([r.keyword_coverage for r in ok if r.keyword_hits or r.keyword_misses]),
         "revision_convergence": _mean([r.revision_convergence for r in ok]),
         "retrieval_recall_at_k": _mean([r.retrieval.recall_at_k for r in retrieval if r.retrieval]),
         "retrieval_precision_at_k": _mean([r.retrieval.precision_at_k for r in retrieval if r.retrieval]),
         "retrieval_mrr": _mean([r.retrieval.mrr for r in retrieval if r.retrieval]),
         "faithfulness": _mean([r.semantic.faithfulness for r in semantic if r.semantic]),
-        "answer_relevance": _mean([r.semantic.answer_relevance for r in semantic if r.semantic]),
+        "answer_relevance": _mean(
+            [r.semantic.answer_relevance for r in semantic if r.semantic and r.category != "unanswerable"]
+        ),
         "citation_precision": _mean([r.semantic.citation_precision for r in semantic if r.semantic]),
+        "correctness": _mean(
+            [r.semantic.correctness for r in semantic if r.semantic and r.semantic.correctness is not None]
+        ),
+        "abstention": _mean(
+            [r.semantic.abstention for r in semantic if r.semantic and r.semantic.abstention is not None]
+        ),
     }
 
 

@@ -9,6 +9,9 @@ from pathlib import Path
 from typing import Any
 
 _DATA = Path(__file__).parent / "data" / "cases.json"
+_HARD = Path(__file__).parent / "data" / "cases_hard.json"
+
+SUITES = ("core", "full")
 
 Category = str
 
@@ -37,6 +40,8 @@ class EvalCase:
     seed_corpus: tuple[SeedDoc, ...]
     gold_chunk_ids: frozenset[str]
     retrieval_query: str | None
+    reference_answer: str = ""
+    answerable: bool = True
 
     @property
     def document_ids(self) -> list[str]:
@@ -53,14 +58,14 @@ class EvalCase:
         return self.retrieval_query or self.question
 
 
-def _parse_case(raw: dict[str, Any]) -> EvalCase:
+def _parse_case(raw: dict[str, Any], corpora: dict[str, Any] | None = None) -> EvalCase:
     seed_docs = tuple(
         SeedDoc(
             doc_id=str(doc["doc_id"]),
             filename=str(doc["filename"]),
             pages=tuple(str(p) for p in doc["pages"]),
         )
-        for doc in raw.get("seed_corpus", []) or []
+        for doc in (corpora or {}).get(str(raw.get("corpus")), raw.get("seed_corpus", []) or [])
     )
     retrieval_query = raw.get("retrieval_query")
     return EvalCase(
@@ -75,14 +80,18 @@ def _parse_case(raw: dict[str, Any]) -> EvalCase:
         seed_corpus=seed_docs,
         gold_chunk_ids=frozenset(str(g) for g in raw.get("gold_chunk_ids", []) or []),
         retrieval_query=str(retrieval_query) if retrieval_query is not None else None,
+        reference_answer=str(raw.get("reference_answer", "")),
+        answerable=bool(raw.get("answerable", True)),
     )
 
 
-@lru_cache(maxsize=1)
-def load_cases() -> tuple[EvalCase, ...]:
-    """Load and cache the full eval set from :file:`data/cases.json`."""
-    payload = json.loads(_DATA.read_text(encoding="utf-8"))
-    cases = [_parse_case(c) for c in payload["cases"]]
+@lru_cache(maxsize=len(SUITES))
+def load_cases(suite: str = "core") -> tuple[EvalCase, ...]:
+    """Load ``core`` (the CI gate) or ``full`` (core plus the harder cases)."""
+    cases: list[EvalCase] = []
+    for path in (_DATA, _HARD) if suite == "full" else (_DATA,):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        cases += [_parse_case(c, payload.get("corpora")) for c in payload["cases"]]
     _validate(cases)
     return tuple(cases)
 

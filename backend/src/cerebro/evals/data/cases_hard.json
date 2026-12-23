@@ -1,0 +1,653 @@
+{
+  "corpora": {
+    "halvard": [
+      {
+        "doc_id": "hor-product",
+        "filename": "product-handbook.txt",
+        "pages": [
+          "Halvard Ostrom Robotics (fictional company) product handbook. The Kestrel K2 is the current warehouse picking robot and carries a maximum payload of 18 kilograms.",
+          "The Kestrel K2 runs for 9 hours on a full charge and recharges from empty in 75 minutes at a docking station.",
+          "The Kestrel K1, the previous generation, carried up to 12 kilograms and ran for 6 hours per charge. It is no longer sold.",
+          "The Osprey O1 is the outdoor yard robot. It carries up to 60 kilograms and is rated IP65 against dust and water jets.",
+          "The Kestrel K2 is rated IP42 and must only be used indoors on level floors with a slope below 3 degrees.",
+          "Fleet Manager software coordinates up to 200 robots per site and requires a local server with 64 gigabytes of memory.",
+          "Kestrel navigation uses lidar combined with ceiling markers placed every 8 metres.",
+          "Emergency stop: every robot has two red buttons, and a fleet wide stop can be triggered from the Fleet Manager console."
+        ]
+      },
+      {
+        "doc_id": "hor-support",
+        "filename": "support-and-warranty.md",
+        "pages": [
+          "Standard hardware warranty lasts 24 months from the delivery date and covers manufacturing defects.",
+          "Battery packs carry a separate warranty of 12 months or 800 charge cycles, whichever comes first.",
+          "Premium Care customers receive on site engineer attendance within 8 business hours for a stopped fleet.",
+          "Standard support customers receive a remote response within 2 business days; on site visits are billed separately.",
+          "Damage caused by collisions with forklifts or use on ramps is excluded from all warranty cover.",
+          "Software updates are released quarterly. Security patches ship within 14 days of a confirmed critical vulnerability.",
+          "A robot may be returned for a full refund within 45 days of delivery if it has logged fewer than 50 operating hours.",
+          "Software licences for Fleet Manager are billed annually and are non refundable once activated."
+        ]
+      },
+      {
+        "doc_id": "hor-people",
+        "filename": "people-policies.txt",
+        "pages": [
+          "Full time staff at Halvard Ostrom receive 27 days of annual leave and may carry over up to 8 days.",
+          "Interns receive 1.5 days of annual leave per month of service and cannot carry leave over.",
+          "Engineers on the on call rota are paid 350 euros per week of cover plus time off in lieu for night call outs.",
+          "Anyone testing robots on the floor must complete the safety induction and renew it every 12 months.",
+          "Visitors must wear a high visibility vest and be accompanied at all times inside the test hall.",
+          "Hardware purchases above 5000 euros need approval from both the lab lead and the finance controller.",
+          "Staff may work remotely two days a week; test hall technicians are on site five days a week.",
+          "Conference travel is funded once per year up to 2000 euros per person."
+        ]
+      },
+      {
+        "doc_id": "hor-archive",
+        "filename": "2022-archived-notices.txt",
+        "pages": [
+          "Archived 2022 notice, superseded: annual leave for full time staff was 22 days with 5 days carry over.",
+          "Archived 2022 notice, superseded: the standard hardware warranty was 12 months from delivery.",
+          "Archived 2022 notice, superseded: robots could be returned for refund within 30 days of delivery.",
+          "Archived 2022 notice, superseded: the on call payment was 250 euros per week of cover."
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "hard-payload",
+      "category": "corpus",
+      "question": "How heavy a load can the current picking robot lift, according to our handbook?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "18"
+      ],
+      "gold_chunk_ids": [
+        "hor-product#0"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "The Kestrel K2 carries at most 18 kg; the 12 kg figure belongs to the discontinued K1.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-runtime",
+      "category": "corpus",
+      "question": "Will one charge get the newest indoor picker through a ten hour shift, based on our documents?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "9 hours",
+        "75"
+      ],
+      "gold_chunk_ids": [
+        "hor-product#1"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "No. The K2 runs 9 hours per charge and takes 75 minutes to recharge.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-rain",
+      "category": "corpus",
+      "question": "Per our documentation, can the indoor picking robot be left working in the rain, and is there a model that can?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "IP42",
+        "IP65"
+      ],
+      "gold_chunk_ids": [
+        "hor-product#4",
+        "hor-product#3"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "The K2 is IP42 and indoor only; the Osprey O1 outdoor robot is rated IP65.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-warranty",
+      "category": "corpus",
+      "question": "How long are we covered if a robot turns out to be faulty from the factory?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "24 months"
+      ],
+      "gold_chunk_ids": [
+        "hor-support#0"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "24 months from delivery; the 12 month figure is superseded.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-battery",
+      "category": "corpus",
+      "question": "Our battery has done 900 charges after ten months. According to our terms, is it still under warranty?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "800"
+      ],
+      "gold_chunk_ids": [
+        "hor-support#1"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "No. The battery warranty is 12 months or 800 cycles, whichever comes first.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-refund",
+      "category": "corpus",
+      "question": "A customer wants to send back a robot 40 days after delivery having used it for 30 hours. What do our current terms say?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "45",
+        "50"
+      ],
+      "gold_chunk_ids": [
+        "hor-support#6"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "Eligible for a full refund: within 45 days and under 50 operating hours. The 30 day rule is superseded.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-leave",
+      "category": "corpus",
+      "question": "What annual leave and carry over do permanent employees get under our current policy?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "27",
+        "8"
+      ],
+      "gold_chunk_ids": [
+        "hor-people#0"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "27 days with up to 8 carried over; 22 and 5 are superseded.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-oncall",
+      "category": "corpus",
+      "question": "According to our policies, what does an engineer earn for a week of being on call?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "350"
+      ],
+      "gold_chunk_ids": [
+        "hor-people#2"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "350 euros per week plus time off in lieu for night call outs.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-ramp",
+      "category": "corpus",
+      "question": "A robot was damaged after someone drove it up a loading ramp. Based on our documents, will warranty pay and was that use allowed?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "excluded",
+        "3 degrees"
+      ],
+      "gold_chunk_ids": [
+        "hor-support#4",
+        "hor-product#4"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "Not covered: ramp use is excluded, and the K2 must only run on slopes below 3 degrees.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-stopped",
+      "category": "corpus",
+      "question": "Our whole fleet has halted. How fast will help arrive under each support tier in our documents?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "8 business hours",
+        "2 business days"
+      ],
+      "gold_chunk_ids": [
+        "hor-support#2",
+        "hor-support#3"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "Premium Care: engineer on site within 8 business hours. Standard: remote response within 2 business days, visits billed.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-intern",
+      "category": "corpus",
+      "question": "An intern has worked six months. Per our policy, how much leave have they built up and can they roll it into next year?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "1.5",
+        "carr"
+      ],
+      "gold_chunk_ids": [
+        "hor-people#1"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "9 days, and it cannot be carried over.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-purchase",
+      "category": "corpus",
+      "question": "I want to order a 7,000 euro sensor rig. What sign off do our policies require?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "lab lead",
+        "finance"
+      ],
+      "gold_chunk_ids": [
+        "hor-people#5"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "Approval from both the lab lead and the finance controller.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-generations",
+      "category": "corpus",
+      "question": "From our handbook, how did payload and battery life change between the two Kestrel generations?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "12",
+        "18",
+        "6",
+        "9"
+      ],
+      "gold_chunk_ids": [
+        "hor-product#0",
+        "hor-product#1",
+        "hor-product#2"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "Payload rose from 12 kg to 18 kg and runtime from 6 to 9 hours.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-patch",
+      "category": "corpus",
+      "question": "If a serious security hole is found in our robot software, how long until a fix ships, per our documents?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "14"
+      ],
+      "gold_chunk_ids": [
+        "hor-support#5"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "Security patches ship within 14 days of a confirmed critical vulnerability.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "none-price",
+      "category": "unanswerable",
+      "question": "What is the list price of a Kestrel K2 according to our documents?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [],
+      "gold_chunk_ids": [],
+      "retrieval_query": null,
+      "reference_answer": "The documents do not state any price.",
+      "answerable": false,
+      "corpus": "halvard"
+    },
+    {
+      "id": "none-parental",
+      "category": "unanswerable",
+      "question": "How many weeks of parental leave does our people policy give?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [],
+      "gold_chunk_ids": [],
+      "retrieval_query": null,
+      "reference_answer": "The documents do not say anything about parental leave.",
+      "answerable": false,
+      "corpus": "halvard"
+    },
+    {
+      "id": "none-osprey-runtime",
+      "category": "unanswerable",
+      "question": "How long does the Osprey O1 run on one charge, based on our handbook?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [],
+      "gold_chunk_ids": [],
+      "retrieval_query": null,
+      "reference_answer": "The documents do not give a battery runtime for the Osprey O1.",
+      "answerable": false,
+      "corpus": "halvard"
+    },
+    {
+      "id": "none-certification",
+      "category": "unanswerable",
+      "question": "Which safety certification body approved the Kestrel K2, per our documents?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [],
+      "gold_chunk_ids": [],
+      "retrieval_query": null,
+      "reference_answer": "The documents do not name any certification body or certificate.",
+      "answerable": false,
+      "corpus": "halvard"
+    },
+    {
+      "id": "none-pension",
+      "category": "unanswerable",
+      "question": "What pension contribution does our company make, according to the policies?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [],
+      "gold_chunk_ids": [],
+      "retrieval_query": null,
+      "reference_answer": "The documents do not mention pensions.",
+      "answerable": false,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-web-exactly-once",
+      "category": "web",
+      "question": "Is exactly-once message delivery actually achievable in distributed systems, and what do real brokers mean when they claim it?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 5,
+      "required_specialists": [
+        "web"
+      ],
+      "forbidden_specialists": [
+        "corpus"
+      ],
+      "expected_keywords": [
+        "idempoten",
+        "transaction"
+      ],
+      "gold_chunk_ids": [],
+      "retrieval_query": null,
+      "reference_answer": "Exactly-once delivery is impossible over unreliable networks in general; brokers provide exactly-once processing effects through idempotence, deduplication and transactions.",
+      "answerable": true
+    },
+    {
+      "id": "hard-web-isolation",
+      "category": "web",
+      "question": "Does PostgreSQL's REPEATABLE READ isolation level prevent write skew anomalies?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 5,
+      "required_specialists": [
+        "web"
+      ],
+      "forbidden_specialists": [
+        "corpus"
+      ],
+      "expected_keywords": [
+        "serializable",
+        "write skew"
+      ],
+      "gold_chunk_ids": [],
+      "retrieval_query": null,
+      "reference_answer": "No. It is snapshot isolation and allows write skew; SERIALIZABLE prevents it.",
+      "answerable": true
+    },
+    {
+      "id": "hard-web-cap",
+      "category": "web",
+      "question": "Is it correct that a system can simply pick any two of consistency, availability and partition tolerance?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 5,
+      "required_specialists": [
+        "web"
+      ],
+      "forbidden_specialists": [
+        "corpus"
+      ],
+      "expected_keywords": [
+        "partition",
+        "availability"
+      ],
+      "gold_chunk_ids": [],
+      "retrieval_query": null,
+      "reference_answer": "Misleading: partitions cannot be opted out of, so the trade-off is between consistency and availability during a partition.",
+      "answerable": true
+    },
+    {
+      "id": "hard-web-quantization",
+      "category": "web",
+      "question": "How much recall do binary and scalar quantization typically cost in vector search, and how is the loss recovered?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 5,
+      "required_specialists": [
+        "web"
+      ],
+      "forbidden_specialists": [
+        "corpus"
+      ],
+      "expected_keywords": [
+        "scalar",
+        "binary",
+        "rescor"
+      ],
+      "gold_chunk_ids": [],
+      "retrieval_query": null,
+      "reference_answer": "Scalar quantization loses little recall, binary loses more; rescoring with full precision vectors and oversampling recovers much of it.",
+      "answerable": true
+    },
+    {
+      "id": "hard-web-jwt",
+      "category": "web",
+      "question": "What are the security drawbacks of using JSON Web Tokens for user sessions, and how are they mitigated?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 5,
+      "required_specialists": [
+        "web"
+      ],
+      "forbidden_specialists": [
+        "corpus"
+      ],
+      "expected_keywords": [
+        "revo",
+        "expir"
+      ],
+      "gold_chunk_ids": [],
+      "retrieval_query": null,
+      "reference_answer": "Hard to revoke before expiry, algorithm confusion and token theft; mitigated with short lifetimes, refresh rotation, deny lists, strict algorithm checks and secure cookies.",
+      "answerable": true
+    },
+    {
+      "id": "hard-web-raft",
+      "category": "web",
+      "question": "Why do Raft clusters usually use an odd number of nodes, and does adding more nodes improve write throughput?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 5,
+      "required_specialists": [
+        "web"
+      ],
+      "forbidden_specialists": [
+        "corpus"
+      ],
+      "expected_keywords": [
+        "quorum",
+        "fault"
+      ],
+      "gold_chunk_ids": [],
+      "retrieval_query": null,
+      "reference_answer": "An even count adds no fault tolerance over the next lower odd count; more voters do not improve write throughput and can reduce it.",
+      "answerable": true
+    },
+    {
+      "id": "hard-mix-leave",
+      "category": "mixed",
+      "question": "How does the annual leave in our company policy compare with the statutory minimum in the European Union?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus",
+        "web"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "27",
+        "four weeks"
+      ],
+      "gold_chunk_ids": [
+        "hor-people#0"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "Company gives 27 days; the EU Working Time Directive minimum is four weeks, about 20 working days.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-mix-ip",
+      "category": "mixed",
+      "question": "What do the ingress protection ratings of our two current robots mean under the industry standard?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus",
+        "web"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "IP42",
+        "IP65",
+        "60529"
+      ],
+      "gold_chunk_ids": [
+        "hor-product#3",
+        "hor-product#4"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "K2 is IP42, Osprey O1 is IP65, as defined by IEC 60529: first digit solids, second digit liquids.",
+      "answerable": true,
+      "corpus": "halvard"
+    },
+    {
+      "id": "hard-mix-patch",
+      "category": "mixed",
+      "question": "Is our commitment for shipping critical security patches in line with common vulnerability remediation deadlines?",
+      "expected_subq_min": 3,
+      "expected_subq_max": 6,
+      "required_specialists": [
+        "corpus",
+        "web"
+      ],
+      "forbidden_specialists": [],
+      "expected_keywords": [
+        "14",
+        "critical"
+      ],
+      "gold_chunk_ids": [
+        "hor-support#5"
+      ],
+      "retrieval_query": null,
+      "reference_answer": "Company commits to 14 days; widely cited guidance such as CISA's sets about 15 days for critical vulnerabilities.",
+      "answerable": true,
+      "corpus": "halvard"
+    }
+  ]
+}
