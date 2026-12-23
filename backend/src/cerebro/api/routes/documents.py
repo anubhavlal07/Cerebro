@@ -7,9 +7,10 @@ import uuid
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, File, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Response, UploadFile
 
 from cerebro.api.deps import CorpusStoreDep, IngestionQueueDep
+from cerebro.api.limits import limit_uploads
 from cerebro.config import settings
 from cerebro.corpus import DocumentRecord
 from cerebro.ingestion.pipeline import stored_file_path
@@ -120,7 +121,7 @@ async def _stream_to_disk(file: UploadFile, dest: Path, ext: str, filename: str)
     return total
 
 
-@router.post("", response_model=UploadResponse, status_code=201)
+@router.post("", response_model=UploadResponse, status_code=201, dependencies=[Depends(limit_uploads)])
 async def upload_documents(
     store: CorpusStoreDep,
     queue: IngestionQueueDep,
@@ -220,7 +221,7 @@ async def delete_document(document_id: str, store: CorpusStoreDep) -> Response:
     return Response(status_code=204)
 
 
-@router.post("/{document_id}/reingest", response_model=DocumentModel)
+@router.post("/{document_id}/reingest", response_model=DocumentModel, dependencies=[Depends(limit_uploads)])
 async def reingest_document(
     document_id: str,
     store: CorpusStoreDep,

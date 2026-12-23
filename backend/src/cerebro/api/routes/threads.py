@@ -5,13 +5,14 @@ from __future__ import annotations
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from langchain_core.runnables import RunnableConfig
 from langgraph.types import Command
 from sse_starlette import EventSourceResponse
 
 from cerebro import export
 from cerebro.api.deps import GraphDep
+from cerebro.api.limits import limit_steps
 from cerebro.api.stream import event_stream
 from cerebro.logging import get_logger
 from cerebro.schemas.api import (
@@ -93,7 +94,7 @@ async def download_pdf(thread_id: str, graph: GraphDep) -> Response:
     )
 
 
-@router.post("/{thread_id}/fork")
+@router.post("/{thread_id}/fork", dependencies=[Depends(limit_steps)])
 async def fork(thread_id: str, body: ForkRequest, graph: GraphDep) -> EventSourceResponse:
     """Branch from a past checkpoint: apply state edits, then stream the continuation."""
     base_config: RunnableConfig = {

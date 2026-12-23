@@ -106,7 +106,11 @@ export async function streamRun(
     });
 
     if (!response.ok || !response.body) {
-      throw new Error(`Stream request failed: ${response.status} ${response.statusText}`);
+      const detail = await response
+        .json()
+        .then((data: { detail?: unknown }) => (typeof data.detail === "string" ? data.detail : ""))
+        .catch(() => "");
+      throw new Error(detail || `Stream request failed: ${response.status} ${response.statusText}`);
     }
 
     const reader = response.body.getReader();

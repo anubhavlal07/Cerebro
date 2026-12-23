@@ -59,6 +59,12 @@ services:
         value: auto            # live provider when its key is set, else the mock
       - key: EMBEDDING_PROVIDER
         value: auto
+      - key: RUN_LIMIT_PER_DAY
+        value: "20"
+      - key: GOOGLE_MODEL_STRONG
+        value: gemini-3.5-flash
+      - key: GOOGLE_MODEL_FAST
+        value: gemini-3.5-flash
       - key: CHECKPOINTER
         value: postgres        # required: the free filesystem is ephemeral
       # PORT is injected by Render; the Dockerfile's uvicorn CMD binds ${PORT:-8000}.

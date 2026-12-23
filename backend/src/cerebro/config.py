@@ -91,6 +91,7 @@ class Settings(BaseSettings):
     postgres_dsn: str | None = Field(default=None, alias="POSTGRES_DSN")
 
     max_revisions: int = 2
+    run_limit_per_day: int = 0
 
     # Starter questions offered in the composer. The /meta/examples endpoint samples a
     # fresh subset per request, so the "Try one" prompts vary each visit. Override with
