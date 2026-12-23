@@ -19,8 +19,8 @@ class TokenPrice:
 
 
 MODEL_PRICING: dict[str, TokenPrice] = {
-    "gemini-2.5-pro": TokenPrice(1.25, 10.00),
-    "gemini-2.5-flash": TokenPrice(0.30, 2.50),
+    "gemini-3.5-flash": TokenPrice(1.50, 9.00),
+    "gemini-3.5-flash-lite": TokenPrice(0.30, 2.50),
     "claude-sonnet-5": TokenPrice(3.00, 15.00),
     "claude-haiku-4-5-20251001": TokenPrice(1.00, 5.00),
 }

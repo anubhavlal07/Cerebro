@@ -184,7 +184,7 @@ Whichever key is present is used, in priority **Google (Gemini) → Anthropic (C
 
 ```bash
 # backend/.env
-GOOGLE_API_KEY=...        # gemini-2.5-pro (planner/critic) + gemini-2.5-flash (workers) + embeddings
+GOOGLE_API_KEY=...        # gemini-3.5-flash (all roles) + embeddings
 # or
 ANTHROPIC_API_KEY=...     # claude-sonnet-5 / claude-haiku-4-5
 TAVILY_API_KEY=...        # live web search (else mock)
@@ -292,7 +292,7 @@ Live-model run on 2026-12-23. Full per-case output: [`docs/eval-results-gemini.j
 | Retrieval recall@6 | 1.000 | 1.000 | n/a | 1.000 |
 | Retrieval precision@6 | 0.560 | 0.567 | n/a | 0.550 |
 
-- **Models:** `gemini-3.5-flash` for every agent role and for the judge, `gemini-embedding-001` (768-d). The configured defaults, `gemini-2.5-pro` and `gemini-2.5-flash`, are no longer offered to new API users, so both were overridden.
+- **Models:** `gemini-3.5-flash` for every agent role and for the judge, `gemini-embedding-001` (768-d). These are the configured defaults.
 - **Dataset:** 9 cases (4 web, 3 corpus, 2 mixed).
 - **Search:** academic search used live arXiv. Web search used the built-in mock because no Tavily key was set, so web and mixed results are measured partly against synthetic evidence.
 
@@ -301,7 +301,6 @@ The run found a metrics bug: grouped citations such as `[1, 7]` were not counted
 Reproduce from `backend/` (with `GOOGLE_API_KEY` set):
 
 ```bash
-export GOOGLE_MODEL_STRONG=gemini-3.5-flash GOOGLE_MODEL_FAST=gemini-3.5-flash
 uv run cerebro-eval --online --no-gate --md-out eval-online.md
 ```
 

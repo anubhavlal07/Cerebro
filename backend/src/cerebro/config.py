@@ -47,8 +47,8 @@ class Settings(BaseSettings):
     provider_override: ProviderChoice = Field(default="auto", alias="PROVIDER")
     provider_priority: list[Provider] = Field(default=["google", "anthropic"])
 
-    google_model_strong: str = "gemini-2.5-pro"
-    google_model_fast: str = "gemini-2.5-flash"
+    google_model_strong: str = "gemini-3.5-flash"
+    google_model_fast: str = "gemini-3.5-flash"
     anthropic_model_strong: str = "claude-sonnet-5"
     anthropic_model_fast: str = "claude-haiku-4-5-20251001"
     model_temperature: float = 0.0
