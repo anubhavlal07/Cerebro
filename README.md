@@ -278,38 +278,49 @@ docker-compose.prod.yml   hardened production stack (pgvector + Postgres checkpo
 
 ## Evaluation results
 
-Live-model run on 2026-12-23. Full per-case output: [`docs/eval-results-gemini.json`](docs/eval-results-gemini.json).
+Live run on 2026-12-23 of the full suite: 37 cases (9 original, 28 harder). Full per-case output: [`docs/eval-results-gemini.json`](docs/eval-results-gemini.json). Run once; no questions or code were changed after seeing the scores.
 
-| Metric | All (9 cases) | Corpus (3) | Web (4) | Mixed (2) |
+| Metric | All | Original | Harder | Cases scored |
 |---|---|---|---|---|
-| Faithfulness (LLM judge) | 0.840 | 0.915 | 0.704 | 1.000 |
-| Citation precision (LLM judge) | 0.840 | 0.915 | 0.704 | 1.000 |
-| Answer relevance (LLM judge) | 1.000 | 1.000 | 1.000 | 1.000 |
-| Grounding coverage | 0.761 | 0.711 | 0.769 | 0.821 |
-| Citation validity | 1.000 | 1.000 | 1.000 | 1.000 |
-| Unsupported-claim rate | 0.022 | 0.000 | 0.043 | 0.012 |
-| Retrieval MRR | 1.000 | 1.000 | n/a | 1.000 |
-| Retrieval recall@6 | 1.000 | 1.000 | n/a | 1.000 |
-| Retrieval precision@6 | 0.560 | 0.567 | n/a | 0.550 |
+| Faithfulness (LLM judge) | 0.922 | 0.910 | 0.926 | 37 |
+| Citation precision (LLM judge) | 0.960 | 0.910 | 0.976 | 37 |
+| Answer relevance (LLM judge) | 0.995 | 1.000 | 0.993 | 32 |
+| Answer correctness (LLM judge) | 0.913 | n/a | 0.913 | 23 |
+| Correct abstention (LLM judge) | 0.800 | n/a | 0.800 | 5 |
+| Grounding coverage | 0.738 | 0.732 | 0.740 | 37 |
+| Citation validity | 1.000 | 1.000 | 1.000 | 37 |
+| Unsupported-claim rate | 0.006 | 0.000 | 0.008 | 37 |
+| Keyword coverage | 0.984 | 1.000 | 0.978 | 32 |
+| Retrieval recall@6 | 0.977 | 1.000 | 0.971 | 22 |
+| Retrieval precision@6 | 0.294 | 0.560 | 0.216 | 22 |
+| Retrieval MRR | 0.805 | 1.000 | 0.747 | 22 |
 
-- **Models:** `gemini-3.5-flash` for every agent role and for the judge, `gemini-embedding-001` (768-d). These are the configured defaults.
-- **Dataset:** 9 cases (4 web, 3 corpus, 2 mixed).
-- **Search:** academic search used live arXiv. Web search used the built-in mock because no Tavily key was set, so web and mixed results are measured partly against synthetic evidence.
+Correctness and abstention have no original-case column because those cases have no reference answers.
 
-The run found a metrics bug: grouped citations such as `[1, 7]` were not counted. On the same nine reports, grounding coverage read 0.405 before the fix and 0.761 after it.
+- **Models:** `gemini-3.5-flash` for every agent role and for the judge, `gemini-embedding-001` (768-d).
+- **Dataset:** 10 web, 17 corpus, 5 mixed and 5 unanswerable cases. The 28 harder ones share a 30-chunk corpus about a fictional company (mixed and corpus cases) or need only the web.
+- **Search:** Tavily for the web, arXiv for papers. At least one arXiv request failed with HTTP 500 and the run continued without it.
 
-Reproduce from `backend/` (with `GOOGLE_API_KEY` set):
+Where it fell short:
+
+- One of the five unanswerable questions (which body certified the robot) was not handled as unanswerable.
+- Four answerable cases scored 0.5 on correctness: two web (JWT sessions, Raft) and two corpus (leave, ramp damage).
+- Ranking is much weaker on the harder corpus: MRR 0.747, against 1.000 on the original cases.
+- Retrieval precision@6 (0.294) and MRR (0.805) are below the floors the offline CI gate uses. CI gates only the original nine cases.
+
+Reproduce from `backend/` (with `GOOGLE_API_KEY` and `TAVILY_API_KEY` set):
 
 ```bash
-uv run cerebro-eval --online --no-gate --md-out eval-online.md
+uv run cerebro-eval --online --suite full --no-gate --md-out eval-online.md
 ```
 
 **Limits.**
 
-- Nine cases is a small set, and live models make each run different.
-- The same model writes and judges the reports.
-- Each corpus case has only 5 or 6 chunks and 6 are retrieved, so recall@6 is guaranteed to be 1.0. MRR is the informative retrieval number.
-- A network outage interrupted the run after three cases; the other six were run separately and combined.
+- 37 cases is still small, and live models and web results make each run different.
+- The same model writes and judges the reports, and the harder questions, corpus and reference answers were written by an AI assistant without independent review.
+- Most questions have one gold chunk, which caps precision@6 near 0.17 for them.
+- The original corpus cases have 5 or 6 chunks each, so their recall@6 is guaranteed to be 1.0.
+- A run with no findings scores 0 faithfulness even when it correctly says nothing was found (one case).
 
 ## Deployment
 

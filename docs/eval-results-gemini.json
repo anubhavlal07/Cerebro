@@ -1,48 +1,120 @@
 {
   "date": "2026-12-23",
-  "mode": "online",
+  "suite": "full",
   "models": {
     "llm_all_roles_and_judge": "gemini-3.5-flash",
     "embeddings": "gemini-embedding-001 (768-d)"
   },
   "search": {
-    "web": "mock (no Tavily key)",
-    "academic": "arXiv",
-    "corpus": "in-memory hybrid store"
+    "web": "Tavily",
+    "academic": "arXiv"
   },
-  "batches": [
-    [
-      "web-microservices",
-      "web-vector-index",
-      "web-rate-limiting"
-    ],
-    [
-      "web-tracing",
-      "corpus-atlas",
-      "corpus-mlops",
-      "corpus-finance",
-      "mixed-security",
-      "mixed-support"
-    ]
-  ],
-  "note": "A DNS outage failed six cases in the first batch run; they were rerun separately.",
+  "generated_at": "2026-12-23T12:18:16.106847+00:00",
+  "mode": "online",
+  "provider": "google",
+  "embedding_provider": "google",
+  "retrieval_k": 6,
+  "max_revisions": 2,
+  "num_cases": 37,
+  "num_ok": 37,
   "aggregates": {
     "citation_validity": 1.0,
-    "grounding_coverage": 0.7610541160256461,
-    "unsupported_claim_rate": 0.021814748558934602,
-    "plan_quality": 0.9777777777777779,
-    "keyword_coverage": 1.0,
+    "grounding_coverage": 0.7384785128765505,
+    "unsupported_claim_rate": 0.005875440658049354,
+    "plan_quality": 1.0,
+    "keyword_coverage": 0.984375,
     "revision_convergence": 1.0,
-    "retrieval_recall_at_k": 1.0,
-    "retrieval_precision_at_k": 0.5599999999999999,
-    "retrieval_mrr": 1.0,
-    "faithfulness": 0.8401675485008818,
-    "answer_relevance": 1.0,
-    "citation_precision": 0.8401675485008818
+    "retrieval_recall_at_k": 0.9772727272727273,
+    "retrieval_precision_at_k": 0.29393939393939394,
+    "retrieval_mrr": 0.8045454545454546,
+    "faithfulness": 0.9219004719004719,
+    "answer_relevance": 0.9953125,
+    "citation_precision": 0.9602378352378353,
+    "correctness": 0.9130434782608695,
+    "abstention": 0.8
+  },
+  "thresholds": {
+    "citation_validity": {
+      "direction": "min",
+      "bound": 0.99,
+      "gated": true
+    },
+    "grounding_coverage": {
+      "direction": "min",
+      "bound": 0.7,
+      "gated": true
+    },
+    "unsupported_claim_rate": {
+      "direction": "max",
+      "bound": 0.15,
+      "gated": true
+    },
+    "plan_quality": {
+      "direction": "min",
+      "bound": 0.95,
+      "gated": true
+    },
+    "keyword_coverage": {
+      "direction": "min",
+      "bound": 0.85,
+      "gated": true
+    },
+    "revision_convergence": {
+      "direction": "min",
+      "bound": 1.0,
+      "gated": true
+    },
+    "retrieval_recall_at_k": {
+      "direction": "min",
+      "bound": 0.9,
+      "gated": true
+    },
+    "retrieval_precision_at_k": {
+      "direction": "min",
+      "bound": 0.4,
+      "gated": true
+    },
+    "retrieval_mrr": {
+      "direction": "min",
+      "bound": 0.85,
+      "gated": true
+    },
+    "faithfulness": {
+      "direction": "min",
+      "bound": 0.8,
+      "gated": true
+    },
+    "answer_relevance": {
+      "direction": "min",
+      "bound": 0.7,
+      "gated": true
+    },
+    "citation_precision": {
+      "direction": "min",
+      "bound": 0.8,
+      "gated": true
+    }
   },
   "gate": {
-    "passed": true,
-    "failures": []
+    "passed": false,
+    "failures": [
+      "retrieval_precision_at_k=0.294 violates >= 0.400",
+      "retrieval_mrr=0.805 violates >= 0.850"
+    ],
+    "checked": [
+      "citation_validity",
+      "grounding_coverage",
+      "unsupported_claim_rate",
+      "plan_quality",
+      "keyword_coverage",
+      "revision_convergence",
+      "retrieval_recall_at_k",
+      "retrieval_precision_at_k",
+      "retrieval_mrr",
+      "faithfulness",
+      "answer_relevance",
+      "citation_precision"
+    ]
   },
   "cases": [
     {
@@ -51,24 +123,26 @@
       "ok": true,
       "error": null,
       "citation_validity": 1.0,
-      "grounding_coverage": 0.7083333333333334,
+      "grounding_coverage": 0.7123287671232876,
       "unsupported_claim_rate": 0.0,
       "plan_quality": 1.0,
       "keyword_coverage": 1.0,
       "revision_convergence": 1.0,
       "retrieval": null,
       "semantic": {
-        "faithfulness": 0.6875,
+        "faithfulness": 0.9642857142857143,
         "answer_relevance": 1.0,
-        "citation_precision": 0.6875,
-        "num_claims_judged": 16
+        "citation_precision": 0.9629629629629629,
+        "num_claims_judged": 28,
+        "correctness": null,
+        "abstention": null
       },
-      "num_findings": 10,
+      "num_findings": 18,
       "plan_size": 5,
       "plan_specialists": [
-        "academic",
-        "academic",
         "web",
+        "academic",
+        "academic",
         "academic",
         "web"
       ],
@@ -79,9 +153,9 @@
         "required_present": true,
         "forbidden_absent": true
       },
-      "num_citation_markers": 74,
-      "num_valid_citations": 74,
-      "num_claim_units": 48,
+      "num_citation_markers": 90,
+      "num_valid_citations": 90,
+      "num_claim_units": 73,
       "revision_count": 1,
       "reached_end": true,
       "keyword_hits": [
@@ -97,19 +171,21 @@
       "ok": true,
       "error": null,
       "citation_validity": 1.0,
-      "grounding_coverage": 0.7735849056603774,
+      "grounding_coverage": 0.63,
       "unsupported_claim_rate": 0.0,
       "plan_quality": 1.0,
       "keyword_coverage": 1.0,
       "revision_convergence": 1.0,
       "retrieval": null,
       "semantic": {
-        "faithfulness": 0.8333333333333334,
+        "faithfulness": 0.9166666666666666,
         "answer_relevance": 1.0,
-        "citation_precision": 0.8333333333333334,
-        "num_claims_judged": 12
+        "citation_precision": 0.9166666666666666,
+        "num_claims_judged": 24,
+        "correctness": null,
+        "abstention": null
       },
-      "num_findings": 9,
+      "num_findings": 19,
       "plan_size": 5,
       "plan_specialists": [
         "academic",
@@ -125,10 +201,10 @@
         "required_present": true,
         "forbidden_absent": true
       },
-      "num_citation_markers": 88,
-      "num_valid_citations": 88,
-      "num_claim_units": 53,
-      "revision_count": 1,
+      "num_citation_markers": 125,
+      "num_valid_citations": 125,
+      "num_claim_units": 100,
+      "revision_count": 2,
       "reached_end": true,
       "keyword_hits": [
         "hnsw",
@@ -143,25 +219,27 @@
       "ok": true,
       "error": null,
       "citation_validity": 1.0,
-      "grounding_coverage": 0.7857142857142857,
+      "grounding_coverage": 0.6923076923076923,
       "unsupported_claim_rate": 0.0,
       "plan_quality": 1.0,
       "keyword_coverage": 1.0,
       "revision_convergence": 1.0,
       "retrieval": null,
       "semantic": {
-        "faithfulness": 0.8571428571428571,
+        "faithfulness": 1.0,
         "answer_relevance": 1.0,
-        "citation_precision": 0.8571428571428571,
-        "num_claims_judged": 7
+        "citation_precision": 1.0,
+        "num_claims_judged": 21,
+        "correctness": null,
+        "abstention": null
       },
-      "num_findings": 9,
+      "num_findings": 16,
       "plan_size": 5,
       "plan_specialists": [
         "academic",
-        "web",
-        "web",
         "academic",
+        "web",
+        "web",
         "web"
       ],
       "plan_checks": {
@@ -171,10 +249,10 @@
         "required_present": true,
         "forbidden_absent": true
       },
-      "num_citation_markers": 97,
-      "num_valid_citations": 97,
-      "num_claim_units": 42,
-      "revision_count": 2,
+      "num_citation_markers": 139,
+      "num_valid_citations": 139,
+      "num_claim_units": 91,
+      "revision_count": 1,
       "reached_end": true,
       "keyword_hits": [
         "rate",
@@ -189,26 +267,28 @@
       "ok": true,
       "error": null,
       "citation_validity": 1.0,
-      "grounding_coverage": 0.8076923076923077,
-      "unsupported_claim_rate": 0.17307692307692307,
+      "grounding_coverage": 0.7792207792207793,
+      "unsupported_claim_rate": 0.0,
       "plan_quality": 1.0,
       "keyword_coverage": 1.0,
       "revision_convergence": 1.0,
       "retrieval": null,
       "semantic": {
-        "faithfulness": 0.4375,
+        "faithfulness": 1.0,
         "answer_relevance": 1.0,
-        "citation_precision": 0.4375,
-        "num_claims_judged": 16
+        "citation_precision": 1.0,
+        "num_claims_judged": 17,
+        "correctness": null,
+        "abstention": null
       },
-      "num_findings": 8,
+      "num_findings": 17,
       "plan_size": 5,
       "plan_specialists": [
         "web",
+        "web",
         "academic",
         "web",
-        "web",
-        "web"
+        "academic"
       ],
       "plan_checks": {
         "count_in_range": true,
@@ -217,10 +297,10 @@
         "required_present": true,
         "forbidden_absent": true
       },
-      "num_citation_markers": 106,
-      "num_valid_citations": 106,
-      "num_claim_units": 52,
-      "revision_count": 3,
+      "num_citation_markers": 114,
+      "num_valid_citations": 114,
+      "num_claim_units": 77,
+      "revision_count": 1,
       "reached_end": true,
       "keyword_hits": [
         "tracing",
@@ -235,7 +315,7 @@
       "ok": true,
       "error": null,
       "citation_validity": 1.0,
-      "grounding_coverage": 0.525,
+      "grounding_coverage": 0.6923076923076923,
       "unsupported_claim_rate": 0.0,
       "plan_quality": 1.0,
       "keyword_coverage": 1.0,
@@ -249,10 +329,12 @@
         "num_retrieved": 5
       },
       "semantic": {
-        "faithfulness": 0.8571428571428571,
+        "faithfulness": 0.8666666666666667,
         "answer_relevance": 1.0,
-        "citation_precision": 0.8571428571428571,
-        "num_claims_judged": 7
+        "citation_precision": 0.8666666666666667,
+        "num_claims_judged": 15,
+        "correctness": null,
+        "abstention": null
       },
       "num_findings": 6,
       "plan_size": 4,
@@ -269,9 +351,9 @@
         "required_present": true,
         "forbidden_absent": true
       },
-      "num_citation_markers": 50,
-      "num_valid_citations": 50,
-      "num_claim_units": 40,
+      "num_citation_markers": 70,
+      "num_valid_citations": 70,
+      "num_claim_units": 39,
       "revision_count": 1,
       "reached_end": true,
       "keyword_hits": [
@@ -288,7 +370,7 @@
       "ok": true,
       "error": null,
       "citation_validity": 1.0,
-      "grounding_coverage": 0.6578947368421053,
+      "grounding_coverage": 0.675,
       "unsupported_claim_rate": 0.0,
       "plan_quality": 1.0,
       "keyword_coverage": 1.0,
@@ -302,10 +384,68 @@
         "num_retrieved": 6
       },
       "semantic": {
-        "faithfulness": 1.0,
+        "faithfulness": 0.6428571428571429,
         "answer_relevance": 1.0,
-        "citation_precision": 1.0,
-        "num_claims_judged": 9
+        "citation_precision": 0.6428571428571429,
+        "num_claims_judged": 14,
+        "correctness": null,
+        "abstention": null
+      },
+      "num_findings": 6,
+      "plan_size": 5,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "corpus",
+        "academic"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 53,
+      "num_valid_citations": 53,
+      "num_claim_units": 40,
+      "revision_count": 2,
+      "reached_end": true,
+      "keyword_hits": [
+        "training",
+        "feature store",
+        "rollback",
+        "accuracy"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "corpus-finance",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.6842105263157895,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.6,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 3,
+        "num_retrieved": 5
+      },
+      "semantic": {
+        "faithfulness": 0.8,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.8,
+        "num_claims_judged": 5,
+        "correctness": null,
+        "abstention": null
       },
       "num_findings": 6,
       "plan_size": 4,
@@ -322,62 +462,9 @@
         "required_present": true,
         "forbidden_absent": true
       },
-      "num_citation_markers": 66,
-      "num_valid_citations": 66,
+      "num_citation_markers": 75,
+      "num_valid_citations": 75,
       "num_claim_units": 38,
-      "revision_count": 1,
-      "reached_end": true,
-      "keyword_hits": [
-        "training",
-        "feature store",
-        "rollback",
-        "accuracy"
-      ],
-      "keyword_misses": []
-    },
-    {
-      "case_id": "corpus-finance",
-      "category": "corpus",
-      "ok": true,
-      "error": null,
-      "citation_validity": 1.0,
-      "grounding_coverage": 0.9487179487179487,
-      "unsupported_claim_rate": 0.0,
-      "plan_quality": 1.0,
-      "keyword_coverage": 1.0,
-      "revision_convergence": 1.0,
-      "retrieval": {
-        "recall_at_k": 1.0,
-        "precision_at_k": 0.6,
-        "mrr": 1.0,
-        "k": 6,
-        "num_gold": 3,
-        "num_retrieved": 5
-      },
-      "semantic": {
-        "faithfulness": 0.8888888888888888,
-        "answer_relevance": 1.0,
-        "citation_precision": 0.8888888888888888,
-        "num_claims_judged": 9
-      },
-      "num_findings": 3,
-      "plan_size": 4,
-      "plan_specialists": [
-        "corpus",
-        "corpus",
-        "corpus",
-        "academic"
-      ],
-      "plan_checks": {
-        "count_in_range": true,
-        "specialists_valid": true,
-        "no_duplicate_questions": true,
-        "required_present": true,
-        "forbidden_absent": true
-      },
-      "num_citation_markers": 60,
-      "num_valid_citations": 60,
-      "num_claim_units": 39,
       "revision_count": 1,
       "reached_end": true,
       "keyword_hits": [
@@ -393,7 +480,7 @@
       "ok": true,
       "error": null,
       "citation_validity": 1.0,
-      "grounding_coverage": 0.8518518518518519,
+      "grounding_coverage": 0.9130434782608695,
       "unsupported_claim_rate": 0.0,
       "plan_quality": 1.0,
       "keyword_coverage": 1.0,
@@ -410,16 +497,18 @@
         "faithfulness": 1.0,
         "answer_relevance": 1.0,
         "citation_precision": 1.0,
-        "num_claims_judged": 12
+        "num_claims_judged": 12,
+        "correctness": null,
+        "abstention": null
       },
-      "num_findings": 13,
+      "num_findings": 15,
       "plan_size": 5,
       "plan_specialists": [
         "corpus",
         "corpus",
-        "academic",
         "web",
-        "academic"
+        "academic",
+        "web"
       ],
       "plan_checks": {
         "count_in_range": true,
@@ -428,10 +517,10 @@
         "required_present": true,
         "forbidden_absent": true
       },
-      "num_citation_markers": 129,
-      "num_valid_citations": 129,
-      "num_claim_units": 54,
-      "revision_count": 1,
+      "num_citation_markers": 182,
+      "num_valid_citations": 182,
+      "num_claim_units": 69,
+      "revision_count": 2,
       "reached_end": true,
       "keyword_hits": [
         "credentials",
@@ -446,9 +535,9 @@
       "ok": true,
       "error": null,
       "citation_validity": 1.0,
-      "grounding_coverage": 0.7906976744186046,
-      "unsupported_claim_rate": 0.023255813953488372,
-      "plan_quality": 0.8,
+      "grounding_coverage": 0.8125,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
       "keyword_coverage": 1.0,
       "revision_convergence": 1.0,
       "retrieval": {
@@ -463,14 +552,1022 @@
         "faithfulness": 1.0,
         "answer_relevance": 1.0,
         "citation_precision": 1.0,
-        "num_claims_judged": 11
+        "num_claims_judged": 26,
+        "correctness": null,
+        "abstention": null
       },
-      "num_findings": 8,
-      "plan_size": 6,
+      "num_findings": 20,
+      "plan_size": 5,
+      "plan_specialists": [
+        "corpus",
+        "web",
+        "web",
+        "academic",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 152,
+      "num_valid_citations": 152,
+      "num_claim_units": 64,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "password",
+        "refund",
+        "deletion"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-payload",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.6511627906976745,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 0.9,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.9,
+        "num_claims_judged": 10,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 9,
+      "plan_size": 4,
       "plan_specialists": [
         "corpus",
         "corpus",
         "corpus",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 65,
+      "num_valid_citations": 65,
+      "num_claim_units": 43,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "18"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-runtime",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7297297297297297,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 0.9,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.9,
+        "num_claims_judged": 10,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 8,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "corpus"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 88,
+      "num_valid_citations": 88,
+      "num_claim_units": 37,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "9 hours",
+        "75"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-rain",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.8064516129032258,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333333333333333,
+        "mrr": 0.5,
+        "k": 6,
+        "num_gold": 2,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 6,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 3,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "academic",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 41,
+      "num_valid_citations": 41,
+      "num_claim_units": 31,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "IP42",
+        "IP65"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-warranty",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.8,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 0.2,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 15,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 14,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "web",
+        "web",
+        "academic"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 128,
+      "num_valid_citations": 128,
+      "num_claim_units": 60,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "24 months"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-battery",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7894736842105263,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 14,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 8,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "web",
+        "academic"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 71,
+      "num_valid_citations": 71,
+      "num_claim_units": 38,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "800"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-refund",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7666666666666667,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 14,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 6,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "corpus"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 69,
+      "num_valid_citations": 69,
+      "num_claim_units": 30,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "45",
+        "50"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-leave",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7446808510638298,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 11,
+        "correctness": 0.5,
+        "abstention": null
+      },
+      "num_findings": 10,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 71,
+      "num_valid_citations": 71,
+      "num_claim_units": 47,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "27",
+        "8"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-oncall",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7567567567567568,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 0.875,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.9333333333333333,
+        "num_claims_judged": 16,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 10,
+      "plan_size": 5,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "corpus",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 63,
+      "num_valid_citations": 63,
+      "num_claim_units": 37,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "350"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-ramp",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7380952380952381,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 0.5,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 0.5,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 0.25,
+        "k": 6,
+        "num_gold": 2,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 12,
+        "correctness": 0.5,
+        "abstention": null
+      },
+      "num_findings": 9,
+      "plan_size": 5,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "corpus",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 62,
+      "num_valid_citations": 62,
+      "num_claim_units": 42,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "excluded"
+      ],
+      "keyword_misses": [
+        "3 degrees"
+      ]
+    },
+    {
+      "case_id": "hard-stopped",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.8095238095238095,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333333333333333,
+        "mrr": 0.5,
+        "k": 6,
+        "num_gold": 2,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 13,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 12,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 117,
+      "num_valid_citations": 117,
+      "num_claim_units": 42,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "8 business hours",
+        "2 business days"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-intern",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7209302325581395,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 10,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 8,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 70,
+      "num_valid_citations": 70,
+      "num_claim_units": 43,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "1.5",
+        "carr"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-purchase",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.75,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 0.5,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 14,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 5,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 52,
+      "num_valid_citations": 52,
+      "num_claim_units": 32,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "lab lead",
+        "finance"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-generations",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.8666666666666667,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.5,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 3,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 0.8333333333333334,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.9090909090909091,
+        "num_claims_judged": 12,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 14,
+      "plan_size": 5,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "academic",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 130,
+      "num_valid_citations": 130,
+      "num_claim_units": 45,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "12",
+        "18",
+        "6",
+        "9"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-patch",
+      "category": "corpus",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.75,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 0.8888888888888888,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.8888888888888888,
+        "num_claims_judged": 9,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 8,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 69,
+      "num_valid_citations": 69,
+      "num_claim_units": 44,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "14"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "none-price",
+      "category": "unanswerable",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.8181818181818182,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 13,
+        "correctness": null,
+        "abstention": 1.0
+      },
+      "num_findings": 5,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 83,
+      "num_valid_citations": 83,
+      "num_claim_units": 33,
+      "revision_count": 2,
+      "reached_end": true,
+      "keyword_hits": [],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "none-parental",
+      "category": "unanswerable",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.9655172413793104,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 0.9,
+        "citation_precision": 1.0,
+        "num_claims_judged": 12,
+        "correctness": null,
+        "abstention": 1.0
+      },
+      "num_findings": 6,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 133,
+      "num_valid_citations": 133,
+      "num_claim_units": 58,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "none-osprey-runtime",
+      "category": "unanswerable",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.5365853658536586,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 0.7142857142857143,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 7,
+        "correctness": null,
+        "abstention": 1.0
+      },
+      "num_findings": 4,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 54,
+      "num_valid_citations": 54,
+      "num_claim_units": 41,
+      "revision_count": 2,
+      "reached_end": true,
+      "keyword_hits": [],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "none-certification",
+      "category": "unanswerable",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.9210526315789473,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 10,
+        "correctness": null,
+        "abstention": 0.0
+      },
+      "num_findings": 10,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "web",
+        "academic"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 97,
+      "num_valid_citations": 97,
+      "num_claim_units": 38,
+      "revision_count": 2,
+      "reached_end": true,
+      "keyword_hits": [],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "none-pension",
+      "category": "unanswerable",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.0,
+      "unsupported_claim_rate": 0.21739130434782608,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 0.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 4,
+        "correctness": null,
+        "abstention": 1.0
+      },
+      "num_findings": 0,
+      "plan_size": 5,
+      "plan_specialists": [
+        "corpus",
+        "corpus",
+        "corpus",
+        "corpus",
+        "corpus"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 0,
+      "num_valid_citations": 0,
+      "num_claim_units": 23,
+      "revision_count": 3,
+      "reached_end": true,
+      "keyword_hits": [],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-web-exactly-once",
+      "category": "web",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7529411764705882,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 19,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 17,
+      "plan_size": 5,
+      "plan_specialists": [
+        "academic",
+        "academic",
         "web",
         "web",
         "web"
@@ -479,21 +1576,415 @@
         "count_in_range": true,
         "specialists_valid": true,
         "no_duplicate_questions": true,
-        "required_present": false,
+        "required_present": true,
         "forbidden_absent": true
       },
-      "num_citation_markers": 99,
-      "num_valid_citations": 99,
-      "num_claim_units": 43,
-      "revision_count": 3,
+      "num_citation_markers": 137,
+      "num_valid_citations": 137,
+      "num_claim_units": 85,
+      "revision_count": 1,
       "reached_end": true,
       "keyword_hits": [
-        "password",
-        "refund",
-        "deletion"
+        "idempoten",
+        "transaction"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-web-isolation",
+      "category": "web",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.5967741935483871,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 11,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 9,
+      "plan_size": 5,
+      "plan_specialists": [
+        "academic",
+        "academic",
+        "web",
+        "web",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 83,
+      "num_valid_citations": 83,
+      "num_claim_units": 62,
+      "revision_count": 2,
+      "reached_end": true,
+      "keyword_hits": [
+        "serializable",
+        "write skew"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-web-cap",
+      "category": "web",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.8157894736842105,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 8,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 4,
+      "plan_size": 4,
+      "plan_specialists": [
+        "academic",
+        "academic",
+        "academic",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 64,
+      "num_valid_citations": 64,
+      "num_claim_units": 38,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "partition",
+        "availability"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-web-quantization",
+      "category": "web",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.6825396825396826,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 0.875,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.875,
+        "num_claims_judged": 24,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 11,
+      "plan_size": 5,
+      "plan_specialists": [
+        "academic",
+        "academic",
+        "academic",
+        "academic",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 92,
+      "num_valid_citations": 92,
+      "num_claim_units": 63,
+      "revision_count": 2,
+      "reached_end": true,
+      "keyword_hits": [
+        "scalar",
+        "binary",
+        "rescor"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-web-jwt",
+      "category": "web",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.9215686274509803,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 0.9333333333333333,
+        "answer_relevance": 1.0,
+        "citation_precision": 0.9333333333333333,
+        "num_claims_judged": 15,
+        "correctness": 0.5,
+        "abstention": null
+      },
+      "num_findings": 12,
+      "plan_size": 5,
+      "plan_specialists": [
+        "academic",
+        "academic",
+        "web",
+        "web",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 121,
+      "num_valid_citations": 121,
+      "num_claim_units": 51,
+      "revision_count": 2,
+      "reached_end": true,
+      "keyword_hits": [
+        "revo",
+        "expir"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-web-raft",
+      "category": "web",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.7719298245614035,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": null,
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 0.85,
+        "citation_precision": 1.0,
+        "num_claims_judged": 9,
+        "correctness": 0.5,
+        "abstention": null
+      },
+      "num_findings": 8,
+      "plan_size": 5,
+      "plan_specialists": [
+        "academic",
+        "academic",
+        "academic",
+        "web",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 95,
+      "num_valid_citations": 95,
+      "num_claim_units": 57,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "quorum",
+        "fault"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-mix-leave",
+      "category": "mixed",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.8309859154929577,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 0.5,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 14,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 12,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "academic",
+        "web",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 135,
+      "num_valid_citations": 135,
+      "num_claim_units": 71,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "27",
+        "four weeks"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-mix-ip",
+      "category": "mixed",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.8541666666666666,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.3333333333333333,
+        "mrr": 0.25,
+        "k": 6,
+        "num_gold": 2,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 15,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 14,
+      "plan_size": 5,
+      "plan_specialists": [
+        "corpus",
+        "academic",
+        "web",
+        "web",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 102,
+      "num_valid_citations": 102,
+      "num_claim_units": 48,
+      "revision_count": 1,
+      "reached_end": true,
+      "keyword_hits": [
+        "IP42",
+        "IP65",
+        "60529"
+      ],
+      "keyword_misses": []
+    },
+    {
+      "case_id": "hard-mix-patch",
+      "category": "mixed",
+      "ok": true,
+      "error": null,
+      "citation_validity": 1.0,
+      "grounding_coverage": 0.5846153846153846,
+      "unsupported_claim_rate": 0.0,
+      "plan_quality": 1.0,
+      "keyword_coverage": 1.0,
+      "revision_convergence": 1.0,
+      "retrieval": {
+        "recall_at_k": 1.0,
+        "precision_at_k": 0.16666666666666666,
+        "mrr": 1.0,
+        "k": 6,
+        "num_gold": 1,
+        "num_retrieved": 6
+      },
+      "semantic": {
+        "faithfulness": 1.0,
+        "answer_relevance": 1.0,
+        "citation_precision": 1.0,
+        "num_claims_judged": 15,
+        "correctness": 1.0,
+        "abstention": null
+      },
+      "num_findings": 14,
+      "plan_size": 4,
+      "plan_specialists": [
+        "corpus",
+        "web",
+        "academic",
+        "web"
+      ],
+      "plan_checks": {
+        "count_in_range": true,
+        "specialists_valid": true,
+        "no_duplicate_questions": true,
+        "required_present": true,
+        "forbidden_absent": true
+      },
+      "num_citation_markers": 96,
+      "num_valid_citations": 96,
+      "num_claim_units": 65,
+      "revision_count": 2,
+      "reached_end": true,
+      "keyword_hits": [
+        "14",
+        "critical"
       ],
       "keyword_misses": []
     }
-  ],
-  "grounding_coverage_same_drafts_before_fix": 0.4047015511912397
+  ]
 }
