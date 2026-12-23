@@ -1,5 +1,9 @@
 # Cerebro
 
+![Cerebro](docs/banner.png)
+
+![Cerebro research workspace](docs/workspace.png)
+
 [![CI](https://github.com/anubhavlal07/Cerebro/actions/workflows/ci.yml/badge.svg)](https://github.com/anubhavlal07/Cerebro/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
 ![Node 24 LTS](https://img.shields.io/badge/node-24_LTS-5FA04E?logo=node.js&logoColor=white)
